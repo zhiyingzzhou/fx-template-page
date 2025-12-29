@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>FINEX - 香港持牌数字资产交易所</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'MiSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Medium.ttf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Regular.otf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/Alibaba-PuHuiTi-Bold.otf');
+        }
+
+        :root {
+            --bg-dark: #0A0E14;
+            --bg-card: #141922;
+            --bg-card-hover: #1C222C;
+            --primary-green: #10B981;
+            --primary-green-hover: #059669;
+            --accent-blue: #1E3A5F;
+            --text-main: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --glass-bg: rgba(255, 255, 255, 0.02);
+            --gradient-hero: radial-gradient(circle at 50% -20%, #1E3A5F 0%, #0A0E14 60%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            margin: 0 auto;
+            background-color: var(--bg-dark);
+            font-family: 'MiSans-Regular', 'AlibabaSans-Regular', sans-serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Utilities */
+        .container {
+            width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-green {
+            color: var(--primary-green);
+        }
+
+        /* Navigation */
+        .navbar {
+            height: 88px;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            background: rgba(10, 14, 20, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .nav-content {
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+        .logo span {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 24px;
+            letter-spacing: 2px;
+            color: #fff;
+        }
+        .nav-links {
+            display: flex;
+            gap: 48px;
+        }
+        .nav-link {
+            font-family: 'MiSans-Medium';
+            font-size: 16px;
+            color: var(--text-secondary);
+            transition: color 0.3s;
+        }
+        .nav-link:hover {
+            color: var(--primary-green);
+        }
+        .nav-actions {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+        .btn-login {
+            font-family: 'MiSans-Medium';
+            color: var(--text-main);
+            font-size: 16px;
+        }
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: #000;
+            padding: 12px 32px;
+            border-radius: 4px;
+            font-family: 'MiSans-Bold';
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-green-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 980px;
+            position: relative;
+            background: var(--gradient-hero);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-top: 80px;
+        }
+        /* Abstract Background Grid */
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at 50% 50%, black 0%, transparent 80%);
+            z-index: 1;
+        }
+        /* Shield/Geometric Effect simulation using CSS */
+        .shield-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(30, 58, 95, 0.4) 0%, transparent 70%);
+            z-index: 1;
+            filter: blur(80px);
+        }
+        .hero-content {
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .hero-title {
+            font-family: 'MiSans-Bold';
+            font-size: 80px;
+            line-height: 1.1;
+            margin-bottom: 40px;
+            letter-spacing: -2px;
+        }
+        .hero-title span {
+            display: block;
+            font-size: 80px;
+        }
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 60px;
+        }
+        .hero-feat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            opacity: 0.9;
+        }
+        .feat-icon-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+            backdrop-filter: blur(4px);
+        }
+        .hero-feat-text {
+            font-family: 'MiSans-Medium';
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        /* Trust Bar */
+        .trust-bar {
+            height: 100px;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .trust-content {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-family: 'MiSans-Medium';
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+        .sfc-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 20px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 40px;
+            color: var(--primary-green);
+        }
+
+        /* Sections General */
+        .section {
+            padding: 120px 0;
+        }
+        .section-header {
+            margin-bottom: 80px;
+            text-align: left;
+        }
+        .section-title {
+            font-family: 'MiSans-Bold';
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .section-desc {
+            font-family: 'MiSans-Regular';
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        /* Steps */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+        .step-card {
+            position: relative;
+            padding: 40px 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: transform 0.3s;
+        }
+        .step-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .step-number {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 64px;
+            color: rgba(255, 255, 255, 0.05);
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            line-height: 1;
+        }
+        .step-icon {
+            font-size: 32px;
+            color: var(--primary-green);
+            margin-bottom: 24px;
+        }
+        .step-title {
+            font-family: 'MiSans-Bold';
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        .step-desc {
+            font-family: 'MiSans-Regular';
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .feature-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            padding: 48px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary-green);
+        }
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 32px;
+        }
+        .feature-title {
+            font-family: 'MiSans-Bold';
+            font-size: 22px;
+            margin-bottom: 16px;
+        }
+        .feature-text {
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Trading Engine */
+        .engine-section {
+            background: linear-gradient(180deg, var(--bg-dark) 0%, #0D1219 100%);
+            position: relative;
+        }
+        .engine-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .engine-info h2 {
+            font-family: 'MiSans-Bold';
+            font-size: 48px;
+            margin-bottom: 24px;
+        }
+        .engine-info p {
+            color: var(--text-secondary);
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 48px;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+        .metric-item h3 {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 36px;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+        }
+        .metric-item span {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        /* Mockup UI using CSS */
+        .mockup-container {
+            width: 100%;
+            height: 500px;
+            background: #0F131A;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .mockup-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #2A303C;
+        }
+        .mockup-pair {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .mockup-price {
+            color: var(--primary-green);
+            font-family: 'AlibabaSans-Regular';
+        }
+        .mockup-chart {
+            height: 280px;
+            width: 100%;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+            position: relative;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #2A303C;
+        }
+        /* Simplified Chart lines */
+        .chart-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, transparent 0%, transparent 19%, #2A303C 20%, transparent 21%) 0 0 / 20% 100%,
+                linear-gradient(0deg, transparent 0%, transparent 19%, #2A303C 20%, transparent 21%) 0 0 / 100% 20%;
+            opacity: 0.3;
+        }
+        /* Simulated Candlesticks */
+        .candle {
+            width: 8px;
+            background: var(--primary-green);
+            position: absolute;
+            bottom: 40px;
+        }
+        .c1 { height: 60px; left: 10%; background: #EF4444; }
+        .c2 { height: 90px; left: 15%; }
+        .c3 { height: 40px; left: 20%; background: #EF4444; }
+        .c4 { height: 120px; left: 25%; }
+        .c5 { height: 80px; left: 30%; }
+        .c6 { height: 100px; left: 35%; background: #EF4444; }
+        .c7 { height: 150px; left: 40%; }
+        
+        .mockup-cols {
+            display: flex;
+            gap: 20px;
+        }
+        .mockup-col {
+            flex: 1;
+            height: 100px;
+            background: #161B22;
+            border-radius: 4px;
+        }
+
+        /* Risk Warning */
+        .risk-warning {
+            border-top: 1px solid #2D3748;
+            border-bottom: 1px solid #2D3748;
+            padding: 60px 0;
+            background: #0B0E13;
+        }
+        .warning-box {
+            border: 1px solid #4A5568;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .warning-title {
+            color: #E53E3E;
+            font-family: 'MiSans-Bold';
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .warning-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* CTA */
+        .cta-section {
+            padding: 120px 0;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, #132235 0%, #0A0E14 70%);
+        }
+        .cta-title {
+            font-size: 56px;
+            font-family: 'MiSans-Bold';
+            margin-bottom: 40px;
+        }
+        .cta-btn-lg {
+            padding: 20px 60px;
+            font-size: 20px;
+            border-radius: 50px;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 80px 0 40px;
+            border-top: 1px solid var(--border-color);
+            background: #080B10;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+        .footer-brand p {
+            color: var(--text-secondary);
+            margin-top: 20px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        .footer-col h4 {
+            color: #fff;
+            margin-bottom: 24px;
+            font-family: 'MiSans-Bold';
+        }
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        .footer-links a {
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: var(--primary-green);
+        }
+        .footer-bottom {
+            padding-top: 40px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            color: #4A5568;
+            font-size: 12px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="logo">
+                <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX Logo">
+                <span>FINEX</span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link">市场行情</a>
+                <a href="#" class="nav-link">币币交易</a>
+                <a href="#" class="nav-link">理财赚币</a>
+                <a href="#" class="nav-link">机构服务</a>
+                <a href="#" class="nav-link">学院</a>
+            </div>
+            <div class="nav-actions">
+                <a href="#" class="btn-login">登录</a>
+                <a href="#" class="btn-primary">立即注册</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="grid-bg"></div>
+        <div class="shield-glow"></div>
+        <div class="container hero-content">
+            <h1 class="hero-title text-gradient">
+                香港持牌数字资产交易所<br>
+                <span style="font-size: 32px; margin-top: 20px; font-family: 'MiSans-Regular'; opacity: 0.8; -webkit-text-fill-color: #fff;">合规 · 安全 · 高效 · 极致</span>
+            </h1>
+            
+            <div class="hero-features">
+                <div class="hero-feat-item">
+                    <div class="feat-icon-box">
+                        <i class="ri-government-line"></i>
+                    </div>
+                    <span class="hero-feat-text">SFC 1号 & 7号牌照</span>
+                </div>
+                <div class="hero-feat-item">
+                    <div class="feat-icon-box">
+                        <i class="ri-bank-line"></i>
+                    </div>
+                    <span class="hero-feat-text">银行级资金托管</span>
+                </div>
+                <div class="hero-feat-item">
+                    <div class="feat-icon-box">
+                        <i class="ri-flashlight-line"></i>
+                    </div>
+                    <span class="hero-feat-text">即时法币出入金</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badge Bar -->
+    <div class="trust-bar">
+        <div class="container trust-content">
+            <span style="height: 1px; width: 60px; background: rgba(255,255,255,0.1);"></span>
+            <div class="sfc-badge">
+                <i class="ri-checkbox-circle-fill"></i>
+                香港证监会 (SFC) 持牌机构
+            </div>
+            <span>严格遵守《打击洗钱及恐怖分子资金筹集条例》</span>
+            <span style="height: 1px; width: 60px; background: rgba(255,255,255,0.1);"></span>
+        </div>
+    </div>
+
+    <!-- 4 Steps -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">四步开启数字财富之旅</h2>
+                <p class="section-desc">极简的开户流程，最快 5 分钟完成注册与认证，立即开始交易。</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <i class="ri-user-add-line step-icon"></i>
+                    <h3 class="step-title">注册账户</h3>
+                    <p class="step-desc">使用邮箱或手机号码，1分钟完成账户创建。</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <i class="ri-id-card-line step-icon"></i>
+                    <h3 class="step-title">身份认证</h3>
+                    <p class="step-desc">完成 KYC 身份验证，确保账户安全与合规。</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <i class="ri-bank-card-2-line step-icon"></i>
+                    <h3 class="step-title">资金存入</h3>
+                    <p class="step-desc">支持港币(HKD)与美元(USD)银行转账，即时到账。</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <i class="ri-exchange-funds-line step-icon"></i>
+                    <h3 class="step-title">开始交易</h3>
+                    <p class="step-desc">体验毫秒级撮合引擎，随时随地交易全球热门资产。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="section" style="background: #0E1218;">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">全方位的金融级服务</h2>
+                <p class="section-desc">为机构与专业投资者打造的顶级交易基础设施。</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="ri-hand-coin-line"></i></div>
+                    <h3 class="feature-title">即时港币/美元转账</h3>
+                    <p class="feature-text">通过 eDDA 及 FPS 转数快，实现 7x24 小时法币实时出入金。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="ri-shield-keyhole-line"></i></div>
+                    <h3 class="feature-title">冷热钱包分离</h3>
+                    <p class="feature-text">98% 资产存储于离线冷钱包，杜绝黑客攻击风险。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="ri-lock-password-line"></i></div>
+                    <h3 class="feature-title">多重签名技术</h3>
+                    <p class="feature-text">企业级多重签名方案，确保每一笔资产调用的授权安全。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="ri-line-chart-line"></i></div>
+                    <h3 class="feature-title">高流动性交易</h3>
+                    <p class="feature-text">聚合全球顶级流动性，提供极窄点差与深厚市场深度。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="ri-file-shield-2-line"></i></div>
+                    <h3 class="feature-title">SSL 全程加密</h3>
+                    <p class="feature-text">全站采用银行级 SSL 加密传输，保护您的数据隐私。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="ri-customer-service-2-line"></i></div>
+                    <h3 class="feature-title">专业合规团队</h3>
+                    <p class="feature-text">由资深金融与法律专家组成的团队，确保业务稳健合规。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trading Engine Display -->
+    <section class="section engine-section">
+        <div class="container">
+            <div class="engine-display">
+                <div class="engine-info">
+                    <h2>自研高性能撮合引擎<br><span class="text-green">Lightech™ Core</span></h2>
+                    <p>专为高频交易设计的低延迟架构，即使在市场极端波动下也能保持稳定运行，确保您的订单被精准执行。</p>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <h3>100,000+</h3>
+                            <span>TPS 撮合速度</span>
+                        </div>
+                        <div class="metric-item">
+                            <h3>< 1ms</h3>
+                            <span>订单延迟</span>
+                        </div>
+                        <div class="metric-item">
+                            <h3>99.99%</h3>
+                            <span>系统可用性</span>
+                        </div>
+                        <div class="metric-item">
+                            <h3>24/7</h3>
+                            <span>不间断运行</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CSS Mockup -->
+                <div class="mockup-container">
+                    <div class="mockup-header">
+                        <div class="mockup-pair">
+                            <span>BTC/USD</span>
+                            <span class="mockup-price">43,250.00</span>
+                        </div>
+                        <div style="color:#4A5568">24h Vol: 12,402 BTC</div>
+                    </div>
+                    <div class="mockup-chart">
+                        <div class="chart-line"></div>
+                        <!-- Simplified Candles -->
+                        <div class="candle c1"></div>
+                        <div class="candle c2"></div>
+                        <div class="candle c3"></div>
+                        <div class="candle c4"></div>
+                        <div class="candle c5"></div>
+                        <div class="candle c6"></div>
+                        <div class="candle c7"></div>
+                    </div>
+                    <div class="mockup-cols">
+                        <div class="mockup-col" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.1);"></div>
+                        <div class="mockup-col" style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.1);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Professional Investor Warning -->
+    <section class="risk-warning">
+        <div class="container">
+            <div class="warning-box">
+                <h4 class="warning-title"><i class="ri-error-warning-line"></i> 专业投资者风险提示</h4>
+                <p class="warning-text">
+                    虚拟资产交易涉及重大风险，由于市场波动，您的投资价值可能会大幅波动。请您在交易前充分了解相关风险，并确保您的投资金额在您可承受的损失范围内。FINEX 仅向符合条件的专业投资者及零售用户提供服务，具体请参照我们的《服务条款》与《风险披露声明》。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="cta-title">准备好进入<br>合规数字资产市场了吗？</h2>
+            <a href="#" class="btn-primary cta-btn-lg">立即开始交易</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX">
+                        <span>FINEX</span>
+                    </div>
+                    <p>香港首选合规数字资产交易平台<br>致力于为全球投资者提供安全、专业、可信赖的服务。</p>
+                </div>
+                <div class="footer-col">
+                    <h4>产品服务</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">币币交易</a></li>
+                        <li><a href="#">大宗交易</a></li>
+                        <li><a href="#">机构API</a></li>
+                        <li><a href="#">资产托管</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>支持中心</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">帮助中心</a></li>
+                        <li><a href="#">费率标准</a></li>
+                        <li><a href="#">上币申请</a></li>
+                        <li><a href="#">联系我们</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>关于我们</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">公司简介</a></li>
+                        <li><a href="#">合规牌照</a></li>
+                        <li><a href="#">用户协议</a></li>
+                        <li><a href="#">隐私政策</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2024 FINEX Limited. All rights reserved. Licensed by SFC.</span>
+                <div class="social-links" style="display: flex; gap: 20px; font-size: 20px;">
+                    <i class="ri-twitter-x-line"></i>
+                    <i class="ri-linkedin-fill"></i>
+                    <i class="ri-telegram-line"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

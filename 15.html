@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>FINEX - Next-Gen Digital Asset Exchange</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'MiSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf');
+        }
+        @font-face {
+            font-family: 'AlimamaShuHeiTi-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlimamaShuHeiTi-Bold.otf');
+        }
+        @font-face {
+            font-family: 'ShareTechMono';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/Alibaba-PuHuiTi-Bold.otf'); /* Using bold as fallback for tech font */
+        }
+
+        :root {
+            --neon-green: #00FFA3;
+            --neon-blue: #00E5FF;
+            --neon-purple: #B026FF;
+            --bg-dark: #050505;
+            --bg-card: rgba(10, 15, 20, 0.7);
+            --glass: rgba(255, 255, 255, 0.05);
+            --border-glow: 0 0 10px rgba(0, 255, 163, 0.3);
+            --text-glow-green: 0 0 8px rgba(0, 255, 163, 0.6);
+            --text-glow-blue: 0 0 8px rgba(0, 229, 255, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'MiSans-Regular', sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            width: 1920px;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Utility Classes */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .text-center { text-align: center; }
+        .neon-green { color: var(--neon-green); text-shadow: var(--text-glow-green); }
+        .neon-blue { color: var(--neon-blue); text-shadow: var(--text-glow-blue); }
+        .neon-purple { color: var(--neon-purple); text-shadow: 0 0 8px rgba(176, 38, 255, 0.6); }
+        .font-tech { font-family: 'AlimamaShuHeiTi-Bold', sans-serif; }
+        .font-mono { font-family: 'ShareTechMono', monospace; }
+        .container { width: 1720px; margin: 0 auto; }
+
+        /* Top Bar */
+        .top-bar {
+            background: #020202;
+            height: 40px;
+            border-bottom: 1px solid rgba(0, 255, 163, 0.2);
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 163, 0.2), transparent);
+            animation: scan 3s linear infinite;
+        }
+        @keyframes scan { 0% { left: -100%; } 100% { left: 100%; } }
+
+        /* Navigation */
+        nav {
+            height: 90px;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-logo img { height: 50px; }
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .nav-links a:hover { color: var(--neon-blue); text-shadow: var(--text-glow-blue); }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-blue);
+            transition: width 0.3s;
+            box-shadow: 0 0 5px var(--neon-blue);
+        }
+        .nav-links a:hover::after { width: 100%; }
+        
+        .btn-neon {
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 0 5px rgba(0, 229, 255, 0.2);
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .btn-neon.primary {
+            background: var(--neon-green);
+            color: #000;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 163, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 800px;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.1) 0%, rgba(0,0,0,0) 60%);
+        }
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            padding-top: 150px;
+        }
+        .hero-title {
+            font-size: 80px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(180deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .hero-subtitle {
+            font-size: 24px;
+            letter-spacing: 2px;
+            margin-bottom: 50px;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        /* 3D Visual in Hero */
+        .hero-visual {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) perspective(1000px) rotateX(20deg);
+            width: 1200px;
+            height: 600px;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            background: 
+                linear-gradient(90deg, rgba(0, 229, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(0deg, rgba(0, 229, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            box-shadow: 0 0 100px rgba(0, 229, 255, 0.1) inset;
+            z-index: 1;
+        }
+        .floating-coin {
+            position: absolute;
+            font-size: 40px;
+            color: var(--neon-green);
+            filter: drop-shadow(0 0 10px var(--neon-green));
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        /* Data Stream */
+        .data-stream {
+            height: 60px;
+            background: rgba(0, 255, 163, 0.05);
+            border-top: 1px solid rgba(0, 255, 163, 0.2);
+            border-bottom: 1px solid rgba(0, 255, 163, 0.2);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        .ticker-item {
+            margin: 0 30px;
+            font-family: 'ShareTechMono', monospace;
+            font-size: 18px;
+        }
+        .up { color: var(--neon-green); }
+        .down { color: #ff3b3b; text-shadow: 0 0 8px rgba(255, 59, 59, 0.6); }
+
+        /* Quick Trade & Market */
+        .section-title {
+            font-size: 42px;
+            margin-bottom: 60px;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60%;
+            height: 4px;
+            background: var(--neon-blue);
+            margin: 10px auto 0;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .glass-card {
+            background: rgba(20, 20, 25, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            position: relative;
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px; right: -1px; bottom: -1px;
+            border-radius: 4px;
+            padding: 1px;
+            background: linear-gradient(45deg, transparent, var(--neon-blue), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Market Table */
+        .market-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'MiSans-Regular';
+        }
+        .market-table th {
+            text-align: left;
+            padding: 20px;
+            color: #888;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .market-table td {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 18px;
+        }
+        .market-table tr:hover {
+            background: rgba(0, 229, 255, 0.05);
+        }
+        .mini-chart {
+            width: 100px;
+            height: 30px;
+            display: inline-block;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 30" fill="none" stroke="%2300FFA3" stroke-width="2"><path d="M0 25 L10 20 L20 22 L30 15 L40 18 L50 10 L60 12 L70 5 L80 8 L90 2 L100 5" /></svg>');
+            background-size: cover;
+        }
+        .mini-chart.red {
+            filter: hue-rotate(240deg); /* Shift green to red-ish */
+            stroke: #ff3b3b;
+        }
+
+        /* Features Hex Grid */
+        .hex-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 60px;
+        }
+        .tech-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.4s;
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+            position: relative;
+        }
+        .tech-card:hover {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.2) inset;
+            transform: translateY(-10px);
+        }
+        .tech-card i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: block;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .tech-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-family: 'MiSans-Bold';
+        }
+        .tech-card p {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        /* Security Section */
+        .security-section {
+            position: relative;
+            padding: 100px 0;
+            background: radial-gradient(circle at center, rgba(0, 229, 255, 0.05), transparent 70%);
+        }
+        .iso-arch {
+            position: relative;
+            height: 600px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .layer {
+            width: 600px;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--neon-blue);
+            position: absolute;
+            transform: rotateX(60deg) rotateZ(-45deg);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            transition: transform 0.5s;
+        }
+        .layer:nth-child(1) { top: 0; z-index: 1; border-color: var(--neon-purple); color: var(--neon-purple); text-shadow: 0 0 10px var(--neon-purple); }
+        .layer:nth-child(2) { top: 150px; z-index: 2; border-color: var(--neon-green); color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green); }
+        .layer:nth-child(3) { top: 300px; z-index: 3; }
+        
+        .layer:hover { transform: rotateX(60deg) rotateZ(-45deg) translateZ(50px); }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            text-align: center;
+            margin-top: 80px;
+        }
+        .stat-number {
+            font-family: 'AlimamaShuHeiTi-Bold';
+            font-size: 64px;
+            margin-bottom: 10px;
+            background: linear-gradient(180deg, #fff, var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.4));
+        }
+        .stat-label {
+            color: #888;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: #020202;
+            padding: 80px 0 40px;
+            margin-top: 100px;
+        }
+        .footer-cols {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+        .footer-col h4 {
+            color: #fff;
+            margin-bottom: 24px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a {
+            color: #666;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .footer-col ul li a:hover { color: var(--neon-green); padding-left: 5px; }
+
+        /* Specific Component Tweaks */
+        .glow-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-green);
+            box-shadow: 0 0 30px var(--neon-green), inset 0 0 30px var(--neon-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--neon-green);
+            position: relative;
+            background: rgba(0,0,0,0.8);
+        }
+        .glow-circle::after {
+            content: '';
+            position: absolute;
+            top: -20px; left: -20px; right: -20px; bottom: -20px;
+            border: 1px dashed rgba(0, 255, 163, 0.3);
+            border-radius: 50%;
+            animation: spin 10s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Steps */
+        .step-card {
+            position: relative;
+            padding: 30px;
+            border-left: 2px solid var(--neon-blue);
+            background: linear-gradient(90deg, rgba(0, 229, 255, 0.05), transparent);
+        }
+        .step-num {
+            font-family: 'AlimamaShuHeiTi-Bold';
+            font-size: 48px;
+            color: rgba(255,255,255,0.1);
+            position: absolute;
+            top: 10px;
+            right: 20px;
+        }
+        .app-download {
+            background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .app-download::before {
+            content: '';
+            position: absolute;
+            top:0; left:0; width:100%; height:100%;
+            background: linear-gradient(90deg, #000 30%, rgba(0,0,0,0.7));
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar flex items-center justify-between">
+        <div class="scan-line"></div>
+        <div class="container flex items-center justify-between" style="position: relative; z-index: 2;">
+            <div class="neon-green font-mono" style="letter-spacing: 1px;">
+                <i class="ri-shield-check-fill"></i> SFC LICENSED | 持牌数字资产交易所 | 牌照号：BXZ882
+            </div>
+            <div class="flex items-center" style="gap: 20px; color: #888;">
+                <span><i class="ri-global-line"></i> 繁体中文</span>
+                <span><i class="ri-headphone-line"></i> 支持中心</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex items-center">
+        <div class="container flex items-center justify-between">
+            <a href="#" class="nav-logo">
+                <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX Logo">
+            </a>
+            <div class="nav-links flex items-center">
+                <a href="#">首页</a>
+                <a href="#">现货交易</a>
+                <a href="#">衍生品</a>
+                <a href="#">理财</a>
+                <a href="#">学院</a>
+                <a href="#">关于我们</a>
+            </div>
+            <div class="flex items-center" style="gap: 15px;">
+                <i class="ri-search-line" style="font-size: 20px; color: var(--neon-blue); cursor: pointer;"></i>
+                <i class="ri-notification-3-line" style="font-size: 20px; color: #fff; cursor: pointer;"></i>
+                <div class="btn-neon">登录</div>
+                <div class="btn-neon primary">注册账户</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero flex items-center">
+        <!-- 3D Background Grid/Effect -->
+        <div class="hero-visual"></div>
+        
+        <div class="container flex justify-between items-center" style="height: 100%;">
+            <div class="hero-content" style="max-width: 800px;">
+                <div class="font-tech neon-green" style="font-size: 20px; margin-bottom: 10px; letter-spacing: 2px;">
+                    <i class="ri-lock-2-fill"></i> 银行级安全托管 · SFC合规持牌
+                </div>
+                <h1 class="font-tech hero-title">
+                    NEXT-GEN<br>
+                    DIGITAL ASSET<br>
+                    <span class="neon-blue">EXCHANGE</span>
+                </h1>
+                <p class="hero-subtitle">
+                    安全、合规、专业的下一代数字资产交易平台<br>
+                    连接传统金融与Web3未来的桥梁
+                </p>
+                <div class="flex" style="gap: 20px;">
+                    <div class="btn-neon primary" style="font-size: 18px; padding: 15px 40px;">立即开始交易</div>
+                    <div class="btn-neon" style="font-size: 18px; padding: 15px 40px; border-color: #fff; color: #fff;">查看市场行情</div>
+                </div>
+            </div>
+            
+            <!-- Floating Elements Simulation -->
+            <div style="position: relative; width: 600px; height: 600px; z-index: 5;">
+                <i class="ri-btc-fill floating-coin" style="top: 20%; left: 10%; color: #F7931A; filter: drop-shadow(0 0 20px #F7931A);"></i>
+                <i class="ri-eth-fill floating-coin" style="top: 60%; right: 10%; color: #627EEA; animation-delay: 1s; filter: drop-shadow(0 0 20px #627EEA);"></i>
+                <i class="ri-shield-star-fill floating-coin" style="top: 10%; right: 20%; color: var(--neon-green); animation-delay: 2s;"></i>
+                
+                <!-- Central Hologram Card -->
+                <div class="glass-card" style="width: 400px; height: 500px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 30px; border: 1px solid var(--neon-blue); box-shadow: 0 0 50px rgba(0, 229, 255, 0.2);">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-bold">BTC/USD</span>
+                        <span class="neon-green">+5.23%</span>
+                    </div>
+                    <div class="font-mono" style="font-size: 42px; color: #fff; margin-bottom: 20px;">64,231.85</div>
+                    <!-- Fake Chart -->
+                    <svg viewBox="0 0 300 150" style="width: 100%; stroke: var(--neon-blue); fill: none; stroke-width: 2;">
+                        <path d="M0,100 C20,90 40,110 60,80 S100,20 120,40 S160,80 180,60 S220,10 240,30 S280,0 300,20" />
+                        <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:var(--neon-blue);stop-opacity:0.2" />
+                            <stop offset="100%" style="stop-color:var(--neon-blue);stop-opacity:0" />
+                        </linearGradient>
+                        <path d="M0,100 C20,90 40,110 60,80 S100,20 120,40 S160,80 180,60 S220,10 240,30 S280,0 300,20 V150 H0 Z" style="fill: url(#grad); stroke: none;" />
+                    </svg>
+                    <div class="flex justify-between mt-4">
+                         <div class="btn-neon primary" style="width: 45%; text-align: center;">买入</div>
+                         <div class="btn-neon" style="width: 45%; text-align: center; border-color: #ff3b3b; color: #ff3b3b; background: rgba(255, 59, 59, 0.1);">卖出</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Data Stream -->
+    <div class="data-stream">
+        <marquee behavior="scroll" direction="left" scrollamount="10">
+            <span class="ticker-item">BTC/USD <span class="up">64,231.85 (+2.4%)</span></span>
+            <span class="ticker-item">ETH/USD <span class="up">3,452.12 (+1.8%)</span></span>
+            <span class="ticker-item">SOL/USD <span class="down">145.20 (-0.5%)</span></span>
+            <span class="ticker-item">XRP/USD <span class="up">0.62 (+3.1%)</span></span>
+            <span class="ticker-item">BNB/USD <span class="up">580.45 (+0.9%)</span></span>
+            <span class="ticker-item">DOGE/USD <span class="down">0.12 (-1.2%)</span></span>
+            <span class="ticker-item">DOT/USD <span class="up">8.45 (+4.2%)</span></span>
+            <span class="ticker-item">ADA/USD <span class="up">0.45 (+1.5%)</span></span>
+            <span class="ticker-item">BTC/USD <span class="up">64,231.85 (+2.4%)</span></span>
+            <span class="ticker-item">ETH/USD <span class="up">3,452.12 (+1.8%)</span></span>
+        </marquee>
+    </div>
+
+    <!-- Market Overview -->
+    <section style="padding: 100px 0;">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title font-tech text-white">全球市场行情</h2>
+            </div>
+            
+            <div class="glass-card" style="padding: 20px;">
+                <table class="market-table">
+                    <thead>
+                        <tr>
+                            <th>资产名称</th>
+                            <th>最新价</th>
+                            <th>24H涨跌</th>
+                            <th>24H最高</th>
+                            <th>24H最低</th>
+                            <th>24H成交额</th>
+                            <th>走势图 (7D)</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><div class="flex items-center"><i class="ri-btc-fill" style="color:#F7931A; margin-right:10px; font-size: 24px;"></i> Bitcoin <span style="color:#666; font-size:14px; margin-left:5px;">BTC</span></div></td>
+                            <td class="font-mono">$64,231.85</td>
+                            <td class="font-mono neon-green">+2.45%</td>
+                            <td class="font-mono">$65,100.00</td>
+                            <td class="font-mono">$63,200.00</td>
+                            <td class="font-mono">$32.5B</td>
+                            <td><div class="mini-chart"></div></td>
+                            <td><a href="#" class="neon-blue" style="text-decoration:none;">交易</a></td>
+                        </tr>
+                        <tr>
+                            <td><div class="flex items-center"><i class="ri-eth-fill" style="color:#627EEA; margin-right:10px; font-size: 24px;"></i> Ethereum <span style="color:#666; font-size:14px; margin-left:5px;">ETH</span></div></td>
+                            <td class="font-mono">$3,452.12</td>
+                            <td class="font-mono neon-green">+1.82%</td>
+                            <td class="font-mono">$3,500.50</td>
+                            <td class="font-mono">$3,380.20</td>
+                            <td class="font-mono">$15.2B</td>
+                            <td><div class="mini-chart"></div></td>
+                            <td><a href="#" class="neon-blue" style="text-decoration:none;">交易</a></td>
+                        </tr>
+                        <tr>
+                            <td><div class="flex items-center"><i class="ri-copper-coin-fill" style="color:#00FFA3; margin-right:10px; font-size: 24px;"></i> Solana <span style="color:#666; font-size:14px; margin-left:5px;">SOL</span></div></td>
+                            <td class="font-mono">$145.20</td>
+                            <td class="font-mono" style="color:#ff3b3b;">-0.54%</td>
+                            <td class="font-mono">$148.00</td>
+                            <td class="font-mono">$142.50</td>
+                            <td class="font-mono">$4.1B</td>
+                            <td><div class="mini-chart red"></div></td>
+                            <td><a href="#" class="neon-blue" style="text-decoration:none;">交易</a></td>
+                        </tr>
+                        <tr>
+                            <td><div class="flex items-center"><i class="ri-coin-fill" style="color:#fff; margin-right:10px; font-size: 24px;"></i> Ripple <span style="color:#666; font-size:14px; margin-left:5px;">XRP</span></div></td>
+                            <td class="font-mono">$0.62</td>
+                            <td class="font-mono neon-green">+3.12%</td>
+                            <td class="font-mono">$0.64</td>
+                            <td class="font-mono">$0.60</td>
+                            <td class="font-mono">$1.8B</td>
+                            <td><div class="mini-chart"></div></td>
+                            <td><a href="#" class="neon-blue" style="text-decoration:none;">交易</a></td>
+                        </tr>
+                        <tr>
+                            <td><div class="flex items-center"><i class="ri-bnb-fill" style="color:#F3BA2F; margin-right:10px; font-size: 24px;"></i> BNB <span style="color:#666; font-size:14px; margin-left:5px;">BNB</span></div></td>
+                            <td class="font-mono">$580.45</td>
+                            <td class="font-mono neon-green">+0.95%</td>
+                            <td class="font-mono">$585.00</td>
+                            <td class="font-mono">$575.20</td>
+                            <td class="font-mono">$900M</td>
+                            <td><div class="mini-chart"></div></td>
+                            <td><a href="#" class="neon-blue" style="text-decoration:none;">交易</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features -->
+    <section style="padding: 100px 0; background: #020202;">
+        <div class="container">
+            <div class="text-center">
+                <h2 class="section-title font-tech">全方位生态服务</h2>
+                <p style="color:#888; margin-top:-40px; margin-bottom: 60px;">构建专业、安全、高效的数字资产交易网络</p>
+            </div>
+            
+            <div class="hex-grid">
+                <div class="tech-card">
+                    <i class="ri-exchange-dollar-line"></i>
+                    <h3>现货交易</h3>
+                    <p>深度流动性，毫秒级撮合引擎，支持上百种优质数字资产交易。</p>
+                </div>
+                <div class="tech-card">
+                    <i class="ri-bank-card-line"></i>
+                    <h3>法币通道</h3>
+                    <p>支持港币、美元等多种法币快捷出入金，银行级清算通道。</p>
+                </div>
+                <div class="tech-card">
+                    <i class="ri-terminal-box-line"></i>
+                    <h3>专业API</h3>
+                    <p>WebSocket与REST API全功能支持，满足高频量化交易需求。</p>
+                </div>
+                <div class="tech-card">
+                    <i class="ri-shield-keyhole-line"></i>
+                    <h3>冷热分离</h3>
+                    <p>自研多重签名冷钱包系统，100%准备金证明，资产安全无忧。</p>
+                </div>
+                <div class="tech-card">
+                    <i class="ri-pie-chart-line"></i>
+                    <h3>资产管理</h3>
+                    <p>智能投顾与理财产品，闲置资产灵活增值，稳健收益。</p>
+                </div>
+                <div class="tech-card">
+                    <i class="ri-smartphone-line"></i>
+                    <h3>移动应用</h3>
+                    <p>iOS与Android全平台支持，随时随地掌控市场脉搏。</p>
+                </div>
+                <div class="tech-card">
+                    <i class="ri-customer-service-2-line"></i>
+                    <h3>24/7支持</h3>
+                    <p>全天候多语言客服团队，VIP专属客户经理服务。</p>
+                </div>
+                <div class="tech-card">
+                    <i class="ri-group-line"></i>
+                    <h3>机构服务</h3>
+                    <p>为家族办公室、对冲基金提供大宗交易与托管解决方案。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security & Regulation -->
+    <section class="security-section">
+        <div class="container">
+            <div class="flex justify-between items-center">
+                <!-- Left: Regulation -->
+                <div style="width: 45%; padding-right: 50px;">
+                    <h2 class="font-tech" style="font-size: 48px; margin-bottom: 30px;">
+                        <span class="neon-green">SFC</span> 持牌合规<br>
+                        信赖之选
+                    </h2>
+                    <p style="color: #aaa; font-size: 18px; line-height: 1.8; margin-bottom: 40px;">
+                        FINEX 已获得香港证监会(SFC)颁发的第1类（证券交易）和第7类（提供自动化交易服务）牌照。我们严格遵守《反洗钱及反恐融资条例》，为用户提供受监管的数字资产交易服务。
+                    </p>
+                    <div class="flex" style="gap: 30px;">
+                        <div class="flex-col items-center">
+                            <i class="ri-government-fill" style="font-size: 40px; color: var(--neon-green); margin-bottom: 10px;"></i>
+                            <span class="font-bold">SFC Licensed</span>
+                        </div>
+                        <div class="flex-col items-center">
+                            <i class="ri-safe-2-fill" style="font-size: 40px; color: var(--neon-blue); margin-bottom: 10px;"></i>
+                            <span class="font-bold">TCSP License</span>
+                        </div>
+                        <div class="flex-col items-center">
+                            <i class="ri-file-shield-fill" style="font-size: 40px; color: var(--neon-purple); margin-bottom: 10px;"></i>
+                            <span class="font-bold">SOC 2 Type II</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Isometric Security Layers -->
+                <div style="width: 50%; perspective: 1000px;">
+                    <div class="iso-arch">
+                        <div class="layer">应用层 - 银行级防火墙</div>
+                        <div class="layer">数据层 - 离线冷存储</div>
+                        <div class="layer">协议层 - 多重加密传输</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section style="padding: 80px 0; border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); background: linear-gradient(90deg, #000, #050505, #000);">
+        <div class="container">
+            <div class="stats-grid">
+                <div>
+                    <div class="stat-number font-mono">$528M</div>
+                    <div class="stat-label">24H 交易量</div>
+                </div>
+                <div>
+                    <div class="stat-number font-mono">1.2M+</div>
+                    <div class="stat-label">注册用户</div>
+                </div>
+                <div>
+                    <div class="stat-number font-mono">150+</div>
+                    <div class="stat-label">覆盖国家/地区</div>
+                </div>
+                <div>
+                    <div class="stat-number font-mono">2,140</div>
+                    <div class="stat-label">安全运营天数</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Onboarding Steps -->
+    <section style="padding: 120px 0;">
+        <div class="container">
+            <h2 class="section-title text-center font-tech">四步开启数字财富之旅</h2>
+            <div class="flex justify-between" style="margin-top: 60px;">
+                <div class="step-card" style="width: 23%;">
+                    <div class="step-num">01</div>
+                    <h3 class="font-bold neon-blue" style="font-size: 24px; margin-bottom: 15px;">注册账户</h3>
+                    <p style="color: #888;">使用邮箱或手机号码，1分钟即可完成账户注册。</p>
+                </div>
+                <div class="step-card" style="width: 23%;">
+                    <div class="step-num">02</div>
+                    <h3 class="font-bold neon-blue" style="font-size: 24px; margin-bottom: 15px;">KYC 认证</h3>
+                    <p style="color: #888;">完成身份验证，解锁法币充值与更高提现额度。</p>
+                </div>
+                <div class="step-card" style="width: 23%;">
+                    <div class="step-num">03</div>
+                    <h3 class="font-bold neon-blue" style="font-size: 24px; margin-bottom: 15px;">资金充值</h3>
+                    <p style="color: #888;">支持银行转账、信用卡或加密货币转入。</p>
+                </div>
+                <div class="step-card" style="width: 23%;">
+                    <div class="step-num">04</div>
+                    <h3 class="font-bold neon-green" style="font-size: 24px; margin-bottom: 15px;">开始交易</h3>
+                    <p style="color: #888;">体验极致流畅的交易服务，把握市场机遇。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Download -->
+    <section class="app-download" style="padding: 100px 0;">
+        <div class="container" style="position: relative; z-index: 2;">
+            <div class="flex items-center">
+                <div style="width: 50%;">
+                    <h2 class="font-tech" style="font-size: 56px; margin-bottom: 30px; line-height: 1.2;">
+                        随时随地<br>掌控您的资产
+                    </h2>
+                    <p style="color: #ccc; font-size: 20px; margin-bottom: 50px; max-width: 500px;">
+                        FINEX App 提供与网页端一致的强大功能。实时行情推送、快捷交易、资产一目了然。
+                    </p>
+                    <div class="flex" style="gap: 20px;">
+                        <button class="btn-neon flex items-center" style="padding: 15px 30px; border-radius: 8px;">
+                            <i class="ri-apple-fill" style="font-size: 30px; margin-right: 15px;"></i>
+                            <div class="text-left">
+                                <div style="font-size: 12px; opacity: 0.8;">Download on the</div>
+                                <div style="font-size: 18px;">App Store</div>
+                            </div>
+                        </button>
+                        <button class="btn-neon flex items-center" style="padding: 15px 30px; border-radius: 8px; border-color: #fff; color: #fff;">
+                            <i class="ri-google-play-fill" style="font-size: 30px; margin-right: 15px;"></i>
+                            <div class="text-left">
+                                <div style="font-size: 12px; opacity: 0.8;">GET IT ON</div>
+                                <div style="font-size: 18px;">Google Play</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <div style="width: 50%; display: flex; justify-content: flex-end;">
+                     <!-- Simple CSS Phone Mockup -->
+                     <div style="width: 300px; height: 600px; border: 4px solid #333; border-radius: 40px; background: #000; overflow: hidden; position: relative; box-shadow: 0 0 50px rgba(0, 229, 255, 0.2); transform: rotate(-10deg);">
+                        <div style="width: 100%; height: 100%; background: url('https://images.unsplash.com/photo-1640340434855-6084b1f4901c?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80'); background-size: cover;">
+                             <!-- Screen Content Overlay -->
+                             <div style="position: absolute; bottom: 0; width: 100%; padding: 20px; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);">
+                                 <div class="flex justify-between items-center mb-2">
+                                     <span class="text-white font-bold">BTC</span>
+                                     <span class="neon-green">+2.45%</span>
+                                 </div>
+                                 <div class="text-white font-mono" style="font-size: 24px;">$64,231.85</div>
+                             </div>
+                        </div>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-cols">
+                <div class="footer-col">
+                    <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="Logo" style="height: 40px; margin-bottom: 20px;">
+                    <p style="color: #666; font-size: 14px; line-height: 1.6; max-width: 300px;">
+                        FINEX 是全球领先的数字资产交易平台，致力于为全球用户提供安全、专业、合规的加密货币交易服务。
+                    </p>
+                    <div class="flex" style="gap: 15px; margin-top: 20px;">
+                        <i class="ri-twitter-x-line neon-blue" style="font-size: 24px;"></i>
+                        <i class="ri-telegram-line neon-blue" style="font-size: 24px;"></i>
+                        <i class="ri-discord-line neon-blue" style="font-size: 24px;"></i>
+                        <i class="ri-youtube-line neon-blue" style="font-size: 24px;"></i>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>产品服务</h4>
+                    <ul>
+                        <li><a href="#">现货交易</a></li>
+                        <li><a href="#">杠杆交易</a></li>
+                        <li><a href="#">合约交易</a></li>
+                        <li><a href="#">API服务</a></li>
+                        <li><a href="#">机构服务</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>支持中心</h4>
+                    <ul>
+                        <li><a href="#">帮助中心</a></li>
+                        <li><a href="#">费率标准</a></li>
+                        <li><a href="#">上币申请</a></li>
+                        <li><a href="#">提交工单</a></li>
+                        <li><a href="#">API文档</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>关于我们</h4>
+                    <ul>
+                        <li><a href="#">公司简介</a></li>
+                        <li><a href="#">团队介绍</a></li>
+                        <li><a href="#">职业发展</a></li>
+                        <li><a href="#">媒体报道</a></li>
+                        <li><a href="#">联系我们</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>法律条款</h4>
+                    <ul>
+                        <li><a href="#">服务协议</a></li>
+                        <li><a href="#">隐私政策</a></li>
+                        <li><a href="#">法律声明</a></li>
+                        <li><a href="#">反洗钱政策</a></li>
+                        <li><a href="#">风险披露</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid rgba(255,255,255,0.05); margin-top: 60px; padding-top: 30px; display: flex; justify-content: space-between; align-items: center; color: #444; font-size: 14px;">
+                <div>
+                    &copy; 2024 FINEX Global Ltd. All Rights Reserved.
+                </div>
+                <div class="neon-green font-mono">
+                    SFC License No: BXZ882
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; color: #333; font-size: 12px; line-height: 1.5;">
+                风险提示：数字资产交易具有极高的风险，可能导致部分或全部损失。请确保您充分了解所涉及的风险，并根据自身的财务状况和风险承受能力谨慎投资。
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

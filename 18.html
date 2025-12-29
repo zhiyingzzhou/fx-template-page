@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>FINEX - Holographic Digital Asset Exchange</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        /* Font Imports */
+        @font-face {
+            font-family: 'MiSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf');
+        }
+        @font-face {
+            font-family: 'AlimamaShuHeiTi-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlimamaShuHeiTi-Bold.otf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/Alibaba-PuHuiTi-Bold.otf');
+        }
+
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000814;
+            color: #ffffff;
+            font-family: 'MiSans-Regular', sans-serif;
+            width: 1920px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #001D3D 0%, #000814 60%),
+                linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Color Variables */
+        :root {
+            --primary-cyan: #00F5FF;
+            --primary-gold: #FFD60A;
+            --bg-dark: #000814;
+            --bg-panel: rgba(0, 20, 40, 0.6);
+            --danger: #FF2E63;
+            --success: #00F5FF; /* Using Cyan as positive in this theme or standard green */
+            --success-green: #25D366;
+        }
+
+        /* Utility Classes */
+        .holo-text {
+            color: var(--primary-cyan);
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+        }
+        
+        .gold-text {
+            color: var(--primary-gold);
+            text-shadow: 0 0 10px rgba(255, 214, 10, 0.5);
+        }
+
+        .holo-box {
+            background: var(--bg-panel);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.1), inset 0 0 20px rgba(0, 245, 255, 0.05);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .holo-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-cyan), transparent);
+            animation: scan-horizontal 3s infinite linear;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 245, 255, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .scan-beam {
+            position: absolute;
+            top: -50%;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 245, 255, 0.1), transparent);
+            animation: scan-vertical 4s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes scan-horizontal {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes scan-vertical {
+            0% { top: -20%; }
+            100% { top: 120%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 245, 255, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(0, 245, 255, 0.5); }
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 40px;
+            background: rgba(0, 8, 20, 0.9);
+            border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 100;
+        }
+
+        /* Navbar */
+        .navbar {
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 50px;
+            background: rgba(0, 8, 20, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 245, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .logo img {
+            height: 40px;
+            filter: drop-shadow(0 0 5px rgba(0, 245, 255, 0.5));
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-item {
+            color: #fff;
+            text-decoration: none;
+            font-family: 'MiSans-Bold';
+            text-transform: uppercase;
+            font-size: 14px;
+            position: relative;
+            padding: 5px 0;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover {
+            color: var(--primary-cyan);
+            text-shadow: 0 0 8px var(--primary-cyan);
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-cyan);
+            transition: width 0.3s;
+            box-shadow: 0 0 5px var(--primary-cyan);
+        }
+
+        .nav-item:hover::after {
+            width: 100%;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .btn-holo {
+            padding: 10px 25px;
+            background: rgba(0, 245, 255, 0.1);
+            border: 1px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            font-family: 'AlibabaSans-Bold';
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            box-shadow: 0 0 10px rgba(0, 245, 255, 0.2);
+        }
+
+        .btn-holo:hover {
+            background: rgba(0, 245, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.4);
+            text-shadow: 0 0 5px var(--primary-cyan);
+        }
+
+        .btn-gold {
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+            background: rgba(255, 214, 10, 0.1);
+            box-shadow: 0 0 10px rgba(255, 214, 10, 0.2);
+        }
+
+        .btn-gold:hover {
+            background: rgba(255, 214, 10, 0.2);
+            box-shadow: 0 0 20px rgba(255, 214, 10, 0.4);
+            text-shadow: 0 0 5px var(--primary-gold);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 900px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            position: relative;
+        }
+
+        .hero-title {
+            font-family: 'AlimamaShuHeiTi-Bold';
+            font-size: 80px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(to bottom, #fff, var(--primary-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 5px;
+            margin-bottom: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .hero-subtitle span {
+            display: inline-block;
+            padding: 5px 15px;
+            border: 1px solid rgba(255, 214, 10, 0.5);
+            color: var(--primary-gold);
+            font-size: 16px;
+            background: rgba(255, 214, 10, 0.1);
+        }
+
+        /* 3D Hologram Construction */
+        .holo-stage {
+            width: 1000px;
+            height: 500px;
+            position: relative;
+            margin: 0 auto;
+            perspective: 1200px;
+        }
+
+        .holo-platform {
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.2) 0%, transparent 60%);
+            position: absolute;
+            bottom: -200px;
+            left: 50%;
+            transform: translateX(-50%) rotateX(70deg);
+            border-radius: 50%;
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            box-shadow: 0 0 50px rgba(0, 245, 255, 0.2);
+            animation: pulse-glow 3s infinite;
+        }
+
+        .holo-interface {
+            width: 600px;
+            height: 350px;
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%) translateZ(50px);
+            background: rgba(0, 20, 40, 0.85);
+            border: 1px solid var(--primary-cyan);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-gap: 10px;
+            padding: 15px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .holo-chart {
+            background: linear-gradient(180deg, rgba(0,245,255,0.1) 0%, transparent 100%);
+            border: 1px dashed rgba(0, 245, 255, 0.3);
+            position: relative;
+        }
+        
+        .holo-chart svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 5px var(--primary-cyan));
+        }
+
+        .holo-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .holo-row {
+            height: 20px;
+            background: rgba(0, 245, 255, 0.1);
+            margin-bottom: 5px;
+            width: 100%;
+        }
+
+        .floating-symbol {
+            position: absolute;
+            color: var(--primary-gold);
+            font-size: 40px;
+            text-shadow: 0 0 20px var(--primary-gold);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Real-time Data */
+        .data-ticker {
+            height: 60px;
+            background: rgba(0, 245, 255, 0.05);
+            border-top: 1px solid rgba(0, 245, 255, 0.2);
+            border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ticker-wrap {
+            display: flex;
+            animation: ticker 30s linear infinite;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            color: #fff;
+            font-family: 'AlibabaSans-Bold';
+            font-size: 16px;
+            white-space: nowrap;
+        }
+
+        .ticker-val { margin-left: 10px; }
+        .up { color: var(--success-green); }
+        .down { color: var(--danger); }
+
+        /* Market Section */
+        .section {
+            padding: 80px 100px;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'AlimamaShuHeiTi-Bold';
+            font-size: 48px;
+            margin-bottom: 50px;
+            text-align: center;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::before, .section-title::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 100px;
+            height: 2px;
+            background: var(--primary-cyan);
+            box-shadow: 0 0 10px var(--primary-cyan);
+        }
+        .section-title::before { left: -140px; }
+        .section-title::after { right: -140px; }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .market-card {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 180px;
+            transition: transform 0.3s;
+        }
+
+        .market-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.2);
+        }
+
+        .coin-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .coin-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary-cyan);
+        }
+
+        .coin-price {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 32px;
+            margin: 15px 0;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .coin-change {
+            font-family: 'MiSans-Bold';
+            font-size: 16px;
+        }
+
+        .mini-chart {
+            height: 40px;
+            width: 100%;
+            stroke: var(--primary-cyan);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* Core Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .feature-card {
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .feature-icon {
+            font-size: 60px;
+            color: var(--primary-cyan);
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px var(--primary-cyan);
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-family: 'MiSans-Bold';
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .feature-desc {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+        }
+
+        /* Security Architecture */
+        .security-section {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            padding: 100px 0;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 245, 255, 0.05) 0%, transparent 70%);
+        }
+
+        .security-layer {
+            width: 300px;
+            height: 400px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+        }
+        
+        .layer-graphic {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 30px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shield-icon {
+            font-size: 80px;
+            color: var(--primary-gold);
+            z-index: 2;
+        }
+
+        .graphic-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 50%;
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Transfer Flow */
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            padding: 50px;
+        }
+
+        .flow-node {
+            width: 200px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(0, 20, 40, 0.8);
+            border: 1px solid var(--primary-cyan);
+        }
+
+        .flow-arrow {
+            flex: 1;
+            height: 2px;
+            background: rgba(0, 245, 255, 0.3);
+            position: relative;
+            max-width: 100px;
+        }
+
+        .flow-arrow::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -4px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid var(--primary-cyan);
+            border-right: 2px solid var(--primary-cyan);
+            transform: rotate(45deg);
+        }
+
+        /* Stats */
+        .stats-section {
+            background: rgba(0, 8, 20, 0.8);
+            padding: 80px 0;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid rgba(0, 245, 255, 0.2);
+            border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-num {
+            font-family: 'AlibabaSans-Bold';
+            font-size: 60px;
+            color: var(--primary-cyan);
+            text-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 2px;
+        }
+
+        /* Footer */
+        .footer {
+            background: #00040a;
+            padding: 80px 100px 30px;
+            border-top: 1px solid rgba(0, 245, 255, 0.1);
+            position: relative;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand h2 {
+            font-family: 'AlimamaShuHeiTi-Bold';
+            font-size: 30px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .footer-col h4 {
+            color: var(--primary-cyan);
+            margin-bottom: 25px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col li {
+            margin-bottom: 15px;
+        }
+
+        .footer-col a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-col a:hover {
+            color: var(--primary-cyan);
+        }
+
+        .copyright {
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+        }
+
+        /* 3D Shapes Simulation for Interface */
+        .cube-wrap {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+
+        .glow-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--primary-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-cyan);
+            position: absolute;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <span>SFC LICENSED | HOLOGRAPHIC TRADING PLATFORM | 牌照号：BHK-2024-8892</span>
+    </div>
+
+    <nav class="navbar">
+        <a href="#" class="logo">
+            <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX">
+        </a>
+        <div class="nav-menu">
+            <a href="#" class="nav-item">Exchange</a>
+            <a href="#" class="nav-item">Markets</a>
+            <a href="#" class="nav-item">Derivatives</a>
+            <a href="#" class="nav-item">Finance</a>
+            <a href="#" class="nav-item">Institutional</a>
+        </div>
+        <div class="nav-actions">
+            <i class="ri-search-line" style="font-size: 20px; cursor: pointer;"></i>
+            <i class="ri-global-line" style="font-size: 20px; cursor: pointer;"></i>
+            <button class="btn-holo">Login</button>
+            <button class="btn-holo btn-gold">Register</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="scan-line"></div>
+        
+        <!-- Background Grid Animation -->
+        <div style="position: absolute; width: 100%; height: 100%; background: radial-gradient(circle, transparent 20%, #000814 90%); z-index: 1;"></div>
+        
+        <div class="hero-content">
+            <h1 class="hero-title">HOLOGRAPHIC<br>TRADING EXPERIENCE</h1>
+            <div class="hero-subtitle">
+                <span>SFC LICENSED</span>
+                <span>ISO 27001</span>
+                FUTURE OF FINANCE
+            </div>
+
+            <div class="holo-stage">
+                <div class="holo-platform"></div>
+                
+                <!-- Floating Symbols -->
+                <div class="floating-symbol" style="top: 20%; left: 10%; animation-delay: 0s;"><i class="ri-btc-fill"></i></div>
+                <div class="floating-symbol" style="top: 30%; right: 15%; animation-delay: 1.5s; font-size: 30px; color: var(--primary-cyan);"><i class="ri-eth-fill"></i></div>
+                <div class="floating-symbol" style="bottom: 40%; left: 20%; animation-delay: 2.5s; font-size: 25px;"><i class="ri-shield-check-fill"></i></div>
+
+                <!-- 3D Interface -->
+                <div class="holo-interface">
+                    <div class="scan-beam"></div>
+                    <!-- Chart Area -->
+                    <div class="holo-chart">
+                        <svg viewBox="0 0 100 50" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:rgba(0,245,255,0.5);stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:rgba(0,245,255,0);stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M0,40 Q10,35 20,42 T40,30 T60,20 T80,35 T100,10" fill="url(#grad1)" stroke="cyan" stroke-width="0.5" />
+                        </svg>
+                    </div>
+                    <!-- Sidebar -->
+                    <div class="holo-sidebar">
+                        <div class="holo-row" style="width: 80%;"></div>
+                        <div class="holo-row" style="width: 60%;"></div>
+                        <div class="holo-row" style="width: 90%;"></div>
+                        <div class="holo-row" style="width: 40%; margin-top: auto;"></div>
+                        <div class="holo-row" style="background: var(--success-green); width: 100%; height: 30px; margin-top: 5px; opacity: 0.6;"></div>
+                    </div>
+                </div>
+
+                <!-- 3D Shield Layer behind -->
+                 <i class="ri-shield-star-line" style="position: absolute; top: 0; left: 50%; transform: translateX(-50%) translateZ(-100px); font-size: 400px; color: rgba(255, 214, 10, 0.05);"></i>
+            </div>
+
+            <button class="btn-holo btn-gold" style="margin-top: 50px; font-size: 18px; padding: 15px 40px; position: relative; z-index: 10;">START TRADING NOW</button>
+        </div>
+    </header>
+
+    <!-- Real Time Data Stream -->
+    <div class="data-ticker">
+        <div class="ticker-wrap">
+            <div class="ticker-item">BTC/USD <span class="ticker-val up">42,892.50 +2.4%</span></div>
+            <div class="ticker-item">ETH/USD <span class="ticker-val down">2,245.10 -0.5%</span></div>
+            <div class="ticker-item">SOL/USD <span class="ticker-val up">98.45 +5.2%</span></div>
+            <div class="ticker-item">XRP/USD <span class="ticker-val up">0.56 +1.1%</span></div>
+            <div class="ticker-item">BNB/USD <span class="ticker-val down">305.20 -0.2%</span></div>
+            <div class="ticker-item">ADA/USD <span class="ticker-val up">0.51 +0.8%</span></div>
+            <div class="ticker-item">DOGE/USD <span class="ticker-val up">0.08 +3.4%</span></div>
+            <div class="ticker-item">BTC/USD <span class="ticker-val up">42,892.50 +2.4%</span></div>
+            <div class="ticker-item">ETH/USD <span class="ticker-val down">2,245.10 -0.5%</span></div>
+            <div class="ticker-item">SOL/USD <span class="ticker-val up">98.45 +5.2%</span></div>
+            <div class="ticker-item">XRP/USD <span class="ticker-val up">0.56 +1.1%</span></div>
+            <div class="ticker-item">BNB/USD <span class="ticker-val down">305.20 -0.2%</span></div>
+        </div>
+    </div>
+
+    <!-- Market Overview -->
+    <section class="section">
+        <h2 class="section-title holo-text">Holographic Markets</h2>
+        <div class="market-grid">
+            <div class="holo-box market-card">
+                <div class="scan-line"></div>
+                <div class="coin-header">
+                    <div class="coin-icon"><i class="ri-btc-fill"></i></div>
+                    <div>
+                        <div style="font-weight: bold;">Bitcoin</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.5);">BTC</div>
+                    </div>
+                </div>
+                <div class="coin-price up">$42,892.50</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="coin-change up">+2.45%</div>
+                    <svg class="mini-chart">
+                        <path d="M0,35 Q10,30 20,32 T40,20 T60,25 T80,10 T100,5" fill="none" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="holo-box market-card">
+                <div class="scan-line"></div>
+                <div class="coin-header">
+                    <div class="coin-icon"><i class="ri-eth-fill"></i></div>
+                    <div>
+                        <div style="font-weight: bold;">Ethereum</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.5);">ETH</div>
+                    </div>
+                </div>
+                <div class="coin-price down">$2,245.10</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="coin-change down">-0.52%</div>
+                    <svg class="mini-chart" style="stroke: var(--danger);">
+                        <path d="M0,10 Q20,5 40,20 T60,15 T80,30 T100,35" fill="none" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="holo-box market-card">
+                <div class="scan-line"></div>
+                <div class="coin-header">
+                    <div class="coin-icon"><i class="ri-bnb-fill"></i></div>
+                    <div>
+                        <div style="font-weight: bold;">BNB</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.5);">BNB</div>
+                    </div>
+                </div>
+                <div class="coin-price down">$305.20</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="coin-change down">-0.21%</div>
+                    <svg class="mini-chart" style="stroke: var(--danger);">
+                        <path d="M0,20 Q20,15 40,25 T60,20 T80,30 T100,32" fill="none" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="holo-box market-card">
+                <div class="scan-line"></div>
+                <div class="coin-header">
+                    <div class="coin-icon"><i class="ri-xrp-fill"></i></div>
+                    <div>
+                        <div style="font-weight: bold;">Ripple</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.5);">XRP</div>
+                    </div>
+                </div>
+                <div class="coin-price up">$0.5632</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="coin-change up">+1.12%</div>
+                    <svg class="mini-chart">
+                        <path d="M0,30 Q20,35 40,20 T60,25 T80,15 T100,10" fill="none" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features -->
+    <section class="section">
+        <h2 class="section-title holo-text">Core Advantages</h2>
+        <div class="features-grid">
+            <div class="holo-box feature-card">
+                <div class="scan-line"></div>
+                <div class="feature-icon"><i class="ri-government-line"></i></div>
+                <h3 class="feature-title">SFC Licensed</h3>
+                <p class="feature-desc">Fully compliant with Hong Kong regulations, ensuring a safe and legal trading environment.</p>
+            </div>
+            <div class="holo-box feature-card">
+                <div class="scan-line"></div>
+                <div class="feature-icon"><i class="ri-shield-keyhole-line"></i></div>
+                <h3 class="feature-title">Bank-Grade Security</h3>
+                <p class="feature-desc">Multi-layered security architecture with cold storage and multi-signature protection.</p>
+            </div>
+            <div class="holo-box feature-card">
+                <div class="scan-line"></div>
+                <div class="feature-icon"><i class="ri-exchange-dollar-line"></i></div>
+                <h3 class="feature-title">Instant Settlement</h3>
+                <p class="feature-desc">Lightning-fast deposit and withdrawal processing for HKD and USD via local banks.</p>
+            </div>
+            <div class="holo-box feature-card">
+                <div class="scan-line"></div>
+                <div class="feature-icon"><i class="ri-customer-service-2-line"></i></div>
+                <h3 class="feature-title">24/7 Professional Support</h3>
+                <p class="feature-desc">Dedicated support team available around the clock to assist with your trading needs.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Architecture Visualization -->
+    <section class="security-section">
+        <div class="holo-box security-layer">
+            <div class="scan-beam"></div>
+            <div class="layer-graphic">
+                <div class="graphic-ring"></div>
+                <i class="ri-hard-drive-2-line shield-icon" style="color: #00F5FF;"></i>
+            </div>
+            <h3 class="holo-text" style="font-size: 24px; margin-bottom: 10px;">Cold Storage</h3>
+            <p style="text-align: center; font-size: 14px; opacity: 0.7;">98% of assets stored offline</p>
+        </div>
+
+        <div class="holo-box security-layer" style="margin-top: 50px;">
+            <div class="scan-beam"></div>
+            <div class="layer-graphic">
+                <div class="graphic-ring" style="border-color: var(--primary-gold); animation-direction: reverse;"></div>
+                <i class="ri-lock-password-line shield-icon"></i>
+            </div>
+            <h3 class="gold-text" style="font-size: 24px; margin-bottom: 10px;">Multi-Sig</h3>
+            <p style="text-align: center; font-size: 14px; opacity: 0.7;">Require multiple keys for access</p>
+        </div>
+
+        <div class="holo-box security-layer">
+            <div class="scan-beam"></div>
+            <div class="layer-graphic">
+                <div class="graphic-ring"></div>
+                <i class="ri-shield-check-line shield-icon" style="color: #00F5FF;"></i>
+            </div>
+            <h3 class="holo-text" style="font-size: 24px; margin-bottom: 10px;">Real-time Monitor</h3>
+            <p style="text-align: center; font-size: 14px; opacity: 0.7;">AI-driven threat detection</p>
+        </div>
+    </section>
+
+    <!-- Platform Stats -->
+    <div class="stats-section">
+        <div class="stat-item">
+            <div class="stat-num">$12B+</div>
+            <div class="stat-label">Quarterly Volume</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">2M+</div>
+            <div class="stat-label">Verified Users</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">150+</div>
+            <div class="stat-label">Countries Supported</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-num">0</div>
+            <div class="stat-label">Security Incidents</div>
+        </div>
+    </div>
+
+    <!-- CTA / Footer Area -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX" style="height: 50px; margin-bottom: 20px;">
+                <p style="color: rgba(255,255,255,0.6); line-height: 1.6; max-width: 300px;">
+                    FINEX is a leading digital asset exchange licensed by the SFC in Hong Kong. We provide a secure, compliant, and professional trading platform for global investors.
+                </p>
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <a href="#" style="font-size: 24px;"><i class="ri-twitter-x-fill"></i></a>
+                    <a href="#" style="font-size: 24px;"><i class="ri-telegram-fill"></i></a>
+                    <a href="#" style="font-size: 24px;"><i class="ri-linkedin-fill"></i></a>
+                    <a href="#" style="font-size: 24px;"><i class="ri-discord-fill"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Products</h4>
+                <ul>
+                    <li><a href="#">Spot Trading</a></li>
+                    <li><a href="#">Derivatives</a></li>
+                    <li><a href="#">Earn</a></li>
+                    <li><a href="#">Institutional</a></li>
+                    <li><a href="#">API</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Fee Schedule</a></li>
+                    <li><a href="#">Security</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Submit Ticket</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Risk Disclosure</a></li>
+                    <li><a href="#">AML Policy</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2024 FINEX Digital Assets Limited. All rights reserved. | SFC License No. XXXXXX</p>
+            <p style="font-size: 12px; margin-top: 10px; color: rgba(255,255,255,0.3);">
+                Digital asset trading involves significant risk and may not be suitable for all investors. Past performance is not indicative of future results.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>FINEX - 香港数字资产交易所</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        /* Global Reset & Fonts */
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Regular';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Medium';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Medium.ttf');
+        }
+        @font-face {
+            font-family: 'Alibaba-PuHuiTi-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/Alibaba-PuHuiTi-Bold.otf');
+        }
+
+        :root {
+            --bg-dark: #0D1B2A;
+            --bg-card: #1B263B;
+            --primary: #2DD4BF; /* Emerald Green */
+            --primary-hover: #14B8A6;
+            --text-main: #FFFFFF;
+            --text-sub: #94A3B8;
+            --accent-glow: rgba(45, 212, 191, 0.4);
+            --gradient-bg: linear-gradient(135deg, #0D1B2A 0%, #101626 50%, #050A14 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            font-family: 'MiSans-Regular', sans-serif;
+            background: var(--gradient-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* Utility Classes */
+        .container {
+            width: 1440px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .text-primary { color: var(--primary); }
+        .text-center { text-align: center; }
+
+        /* Navigation */
+        nav {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(13, 27, 42, 0.8), transparent);
+        }
+        .nav-logo img {
+            height: 50px;
+            width: auto;
+        }
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            font-family: 'MiSans-Medium';
+            font-size: 18px;
+        }
+        .nav-links a {
+            position: relative;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        .nav-actions {
+            display: flex;
+            gap: 20px;
+        }
+        .btn {
+            padding: 12px 32px;
+            border-radius: 4px;
+            font-family: 'MiSans-Medium';
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-outline {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            color: #fff;
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #0D1B2A;
+            border: 1px solid var(--primary);
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 1080px;
+            padding-top: 100px; /* offset for nav */
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Grid Background Effect */
+        .hero-bg-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 212, 191, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            perspective: 1000px;
+            transform: scale(1.2);
+            z-index: 0;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+        }
+        .hero-glow {
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(45, 212, 191, 0.15) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        .hero-content {
+            flex: 1;
+            z-index: 2;
+            padding-right: 50px;
+        }
+        .hero-visual {
+            flex: 1;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(45, 212, 191, 0.1);
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            border-radius: 20px;
+            color: var(--primary);
+            font-family: 'MiSans-Medium';
+            font-size: 16px;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+        .hero-title {
+            font-family: 'Alibaba-PuHuiTi-Bold';
+            font-size: 80px;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(to right, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-title span {
+            color: var(--primary);
+            -webkit-text-fill-color: var(--primary);
+        }
+        .hero-subtitle {
+            font-size: 24px;
+            color: var(--text-sub);
+            margin-bottom: 48px;
+            max-width: 600px;
+        }
+        .hero-subtitle strong {
+            color: #fff;
+            font-weight: normal;
+            border-bottom: 1px solid var(--primary);
+        }
+
+        /* 3D Shield Construction */
+        .shield-container {
+            width: 500px;
+            height: 600px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .shield-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1f2937, #0f172a);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+            border: 2px solid rgba(45, 212, 191, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .shield-inner {
+            width: 70%;
+            height: 70%;
+            background: linear-gradient(135deg, rgba(45, 212, 191, 0.1), transparent);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            border: 1px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 50px var(--accent-glow);
+        }
+        .shield-icon {
+            font-size: 120px;
+            color: var(--primary);
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+        .floating-element {
+            position: absolute;
+            background: rgba(45, 212, 191, 0.6);
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+
+        /* Instant Transfer Banner */
+        .feature-banner {
+            width: 100%;
+            background: linear-gradient(90deg, #132f38 0%, #1a3c40 100%);
+            border-top: 1px solid rgba(45, 212, 191, 0.2);
+            border-bottom: 1px solid rgba(45, 212, 191, 0.2);
+            padding: 40px 0;
+        }
+        .banner-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .transfer-speed {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .speed-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(45, 212, 191, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 28px;
+        }
+        .speed-text h3 {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .speed-text p {
+            font-size: 16px;
+            color: var(--text-sub);
+        }
+        .speed-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+        .dot.active { opacity: 1; box-shadow: 0 0 10px var(--primary); }
+
+        /* Process Section */
+        .section {
+            padding: 120px 0;
+            position: relative;
+        }
+        .section-title {
+            text-align: center;
+            font-family: 'Alibaba-PuHuiTi-Bold';
+            font-size: 48px;
+            margin-bottom: 80px;
+            color: #fff;
+        }
+        .section-title span {
+            color: var(--primary);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--primary), transparent);
+            transform: translateX(-50%);
+        }
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 50px;
+            position: relative;
+            margin-bottom: 60px;
+        }
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: 50px;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            background: #0D1B2A;
+            border: 4px solid var(--primary);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .timeline-content {
+            width: 500px;
+            background: rgba(27, 38, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: transform 0.3s;
+        }
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        .step-icon {
+            font-size: 32px;
+            color: var(--primary);
+        }
+        .step-text h4 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .step-text p {
+            color: var(--text-sub);
+            font-size: 16px;
+        }
+
+        /* Security Section */
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .security-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+        .security-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px -10px rgba(45, 212, 191, 0.15);
+            transform: translateY(-5px);
+        }
+        .sec-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(45, 212, 191, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 24px;
+        }
+        .security-card h3 {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+        .security-card p {
+            color: var(--text-sub);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Trading Engine */
+        .engine-section {
+            background: linear-gradient(to right, #0a1320, #0D1B2A);
+            padding: 100px 0;
+        }
+        .engine-container {
+            display: flex;
+            gap: 60px;
+            align-items: center;
+        }
+        .engine-text {
+            flex: 1;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        .stat-item h2 {
+            font-family: 'Alibaba-PuHuiTi-Bold';
+            font-size: 56px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+        .stat-item p {
+            font-size: 18px;
+            color: var(--text-sub);
+        }
+        .engine-visual {
+            flex: 1.2;
+            background: #1B263B;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            position: relative;
+            height: 450px;
+        }
+        /* Simulated Trading Interface */
+        .trade-header {
+            height: 50px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 20px;
+        }
+        .trade-pair { color: #fff; font-weight: bold; }
+        .trade-price { color: var(--primary); font-size: 20px; }
+        .trade-body {
+            display: flex;
+            height: 400px;
+        }
+        .trade-chart {
+            flex: 2;
+            padding: 20px;
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+        }
+        .chart-bar {
+            flex: 1;
+            background: rgba(45, 212, 191, 0.2);
+            border-top: 2px solid var(--primary);
+        }
+        .trade-orderbook {
+            flex: 1;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+        }
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+        .ask { color: #ef4444; }
+        .bid { color: var(--primary); }
+
+        /* Compliance */
+        .compliance-bar {
+            background: #0f172a;
+            padding: 60px 0;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .comp-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+        .sfc-badge {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+        }
+        .sfc-icon {
+            font-size: 40px;
+            color: #fff;
+        }
+        .sfc-text h4 { font-size: 20px; color: #fff; margin-bottom: 4px; }
+        .sfc-text p { color: var(--text-sub); font-size: 14px; }
+        .risk-warning {
+            flex: 1;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* CTA */
+        .cta-section {
+            padding: 100px 0;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(45, 212, 191, 0.1) 0%, transparent 70%);
+        }
+        .cta-title {
+            font-size: 56px;
+            font-family: 'Alibaba-PuHuiTi-Bold';
+            margin-bottom: 30px;
+            color: #fff;
+        }
+        .cta-btn-large {
+            padding: 20px 60px;
+            font-size: 24px;
+            border-radius: 8px;
+        }
+
+        /* Footer */
+        footer {
+            background: #050a14;
+            padding: 60px 0 30px;
+            color: #94a3b8;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        .footer-logo img { height: 40px; opacity: 0.8; margin-bottom: 20px; }
+        .footer-col h5 { color: #fff; font-size: 18px; margin-bottom: 24px; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a:hover { color: var(--primary); }
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 30px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="container flex justify-between items-center">
+            <a href="#" class="nav-logo">
+                <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX Logo">
+            </a>
+            <div class="nav-links">
+                <a href="#">首页</a>
+                <a href="#">市场行情</a>
+                <a href="#">现货交易</a>
+                <a href="#">理财服务</a>
+                <a href="#">学院</a>
+            </div>
+            <div class="nav-actions">
+                <a href="#" class="btn btn-outline">登录</a>
+                <a href="#" class="btn btn-primary">立即注册</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg-grid"></div>
+        <div class="hero-glow"></div>
+        <div class="container flex">
+            <div class="hero-content">
+                <div class="hero-tag"><i class="ri-shield-check-line"></i> SFC 持牌合规交易所</div>
+                <h1 class="hero-title">
+                    机构级数字资产<br>
+                    <span>交易与托管平台</span>
+                </h1>
+                <p class="hero-subtitle">
+                    FINEX 为全球投资者提供<strong>银行级安全</strong>保障与极致交易体验。支持港币/美元直接出入金，合规透明。
+                </p>
+                <div class="flex" style="gap: 20px;">
+                    <a href="#" class="btn btn-primary" style="padding: 16px 48px; font-size: 20px;">
+                        开始交易 <i class="ri-arrow-right-line"></i>
+                    </a>
+                    <a href="#" class="btn btn-outline" style="padding: 16px 48px; font-size: 20px;">
+                        了解更多
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="shield-container">
+                    <div class="shield-layer">
+                        <div class="shield-inner">
+                            <i class="ri-shield-star-fill shield-icon"></i>
+                        </div>
+                    </div>
+                    <!-- Floating Tech Particles -->
+                    <div class="floating-element" style="width: 10px; height: 10px; top: 10%; left: 10%; animation: float 4s infinite;"></div>
+                    <div class="floating-element" style="width: 15px; height: 15px; bottom: 20%; right: 10%; animation: float 5s infinite;"></div>
+                    <div class="floating-element" style="width: 8px; height: 8px; top: 40%; right: -20px; animation: float 3s infinite;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instant Transfer Banner -->
+    <section class="feature-banner">
+        <div class="container banner-content">
+            <div class="transfer-speed">
+                <div class="speed-icon">
+                    <i class="ri-bank-card-2-line"></i>
+                </div>
+                <div class="speed-text">
+                    <h3>法币通道极速到账</h3>
+                    <p>支持转数快 (FPS) 及 SWIFT，港币/美元实时结算</p>
+                </div>
+            </div>
+            <div class="speed-indicator">
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div class="dot active"></div>
+                <div style="color:var(--primary); font-weight:bold; margin-left: 10px;">PROCESSING...</div>
+            </div>
+            <div class="transfer-speed">
+                <div class="speed-icon">
+                    <i class="ri-flashlight-fill"></i>
+                </div>
+                <div class="speed-text">
+                    <h3>7x24小时 随存随取</h3>
+                    <p>自动化审核流程，平均到账时间 < 5分钟</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Timeline -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">仅需四步 <span>开启投资之旅</span></h2>
+            <div class="timeline">
+                <!-- Step 1 -->
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="step-icon"><i class="ri-user-add-line"></i></div>
+                        <div class="step-text">
+                            <h4>注册账户</h4>
+                            <p>使用手机号或邮箱，1分钟完成注册。</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 2 -->
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="step-icon"><i class="ri-id-card-line"></i></div>
+                        <div class="step-text">
+                            <h4>身份认证</h4>
+                            <p>完成 KYC 实名认证，保障账户合规安全。</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 3 -->
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="step-icon"><i class="ri-wallet-3-line"></i></div>
+                        <div class="step-text">
+                            <h4>资金存入</h4>
+                            <p>通过银行转账存入港币或美元，即时到账。</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Step 4 -->
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="step-icon"><i class="ri-line-chart-line"></i></div>
+                        <div class="step-text">
+                            <h4>开始交易</h4>
+                            <p>体验高性能撮合引擎，把握市场机遇。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Section -->
+    <section class="section" style="background: rgba(13, 27, 42, 0.5);">
+        <div class="container">
+            <h2 class="section-title">全方位的 <span>资产安全保障</span></h2>
+            <div class="security-grid">
+                <div class="security-card">
+                    <div class="sec-icon"><i class="ri-safe-2-line"></i></div>
+                    <h3>冷热钱包分离</h3>
+                    <p>98% 的数字资产存储在离线冷钱包中，杜绝黑客网络攻击风险。</p>
+                </div>
+                <div class="security-card">
+                    <div class="sec-icon"><i class="ri-lock-password-line"></i></div>
+                    <h3>多重签名技术</h3>
+                    <p>采用业界领先的多重签名方案，资产流转需多方授权，确保资金万无一失。</p>
+                </div>
+                <div class="security-card">
+                    <div class="sec-icon"><i class="ri-shield-keyhole-line"></i></div>
+                    <h3>SSL 加密传输</h3>
+                    <p>全站数据采用银行级 SSL 加密传输，保护用户信息与交易数据隐私。</p>
+                </div>
+                <div class="security-card">
+                    <div class="sec-icon"><i class="ri-eye-2-line"></i></div>
+                    <h3>实时风控系统</h3>
+                    <p>AI 驱动的智能风控引擎，7x24小时监控异常交易行为，秒级响应。</p>
+                </div>
+                <div class="security-card">
+                    <div class="sec-icon"><i class="ri-server-line"></i></div>
+                    <h3>异地灾备数据中心</h3>
+                    <p>全球分布式数据存储与灾备方案，保障服务的高可用性与数据完整性。</p>
+                </div>
+                <div class="security-card">
+                    <div class="sec-icon"><i class="ri-user-follow-line"></i></div>
+                    <h3>严格的合规审计</h3>
+                    <p>定期接受第三方权威机构的安全审计与财务审计，公开透明。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trading Engine Section -->
+    <section class="engine-section">
+        <div class="container engine-container">
+            <div class="engine-text">
+                <div class="hero-tag" style="margin-bottom: 20px; border-color: rgba(255,255,255,0.2); color: #fff;">
+                    <i class="ri-cpu-line"></i> 核心技术
+                </div>
+                <h2 style="font-size: 48px; font-family: 'Alibaba-PuHuiTi-Bold'; margin-bottom: 24px; color: #fff;">
+                    毫秒级响应<br>
+                    <span style="color: var(--primary);">超高性能撮合引擎</span>
+                </h2>
+                <p style="color: var(--text-sub); font-size: 18px; max-width: 500px;">
+                    自主研发的高性能撮合系统，能够应对极端行情的并发压力，为您提供流畅、稳定的交易体验。
+                </p>
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <h2>100k+</h2>
+                        <p>TPS 每秒撮合单数</p>
+                    </div>
+                    <div class="stat-item">
+                        <h2>&lt;1ms</h2>
+                        <p>核心系统延迟</p>
+                    </div>
+                    <div class="stat-item">
+                        <h2>99.99%</h2>
+                        <p>系统可用性</p>
+                    </div>
+                    <div class="stat-item">
+                        <h2>0 故障</h2>
+                        <p>历史安全运行记录</p>
+                    </div>
+                </div>
+            </div>
+            <div class="engine-visual">
+                <div class="trade-header">
+                    <div class="trade-pair">BTC/HKD</div>
+                    <div class="trade-price">765,432.50</div>
+                    <div style="color: var(--primary); font-size: 14px;">+2.45%</div>
+                </div>
+                <div class="trade-body">
+                    <div class="trade-chart">
+                        <!-- Simulated Chart Bars -->
+                        <div class="chart-bar" style="height: 30%"></div>
+                        <div class="chart-bar" style="height: 45%"></div>
+                        <div class="chart-bar" style="height: 40%"></div>
+                        <div class="chart-bar" style="height: 60%"></div>
+                        <div class="chart-bar" style="height: 55%"></div>
+                        <div class="chart-bar" style="height: 75%"></div>
+                        <div class="chart-bar" style="height: 70%"></div>
+                        <div class="chart-bar" style="height: 85%"></div>
+                        <div class="chart-bar" style="height: 65%; background: rgba(239, 68, 68, 0.2); border-color: #ef4444;"></div>
+                        <div class="chart-bar" style="height: 80%"></div>
+                    </div>
+                    <div class="trade-orderbook">
+                        <div style="color:#94a3b8; font-size: 12px; margin-bottom: 10px; display:flex; justify-content:space-between;">
+                            <span>价格(HKD)</span><span>数量</span>
+                        </div>
+                        <div class="order-row ask"><span>765,450</span><span>0.45</span></div>
+                        <div class="order-row ask"><span>765,445</span><span>1.20</span></div>
+                        <div class="order-row ask"><span>765,440</span><span>0.88</span></div>
+                        <div class="order-row ask"><span>765,435</span><span>2.15</span></div>
+                        <div class="order-row" style="font-size: 14px; font-weight:bold; color:#fff; margin: 10px 0;">765,432.50</div>
+                        <div class="order-row bid"><span>765,430</span><span>3.50</span></div>
+                        <div class="order-row bid"><span>765,425</span><span>1.12</span></div>
+                        <div class="order-row bid"><span>765,420</span><span>0.56</span></div>
+                        <div class="order-row bid"><span>765,415</span><span>4.20</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Compliance & Risk -->
+    <section class="compliance-bar">
+        <div class="container comp-content">
+            <div class="sfc-badge">
+                <i class="ri-government-line sfc-icon"></i>
+                <div class="sfc-text">
+                    <h4>SFC 合规监管</h4>
+                    <p>持有香港证监会颁发的虚拟资产交易平台牌照</p>
+                </div>
+            </div>
+            <div class="risk-warning">
+                <strong>风险提示：</strong> 数字资产交易涉及重大风险，价格可能会剧烈波动。投资前请您确保充分了解相关风险，并根据自身的财务状况和风险承受能力谨慎投资。FINEX 致力于提供安全合规的交易环境，但不承担因市场波动造成的任何损失。
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="cta-title">准备好进入数字金融新时代了吗？</h2>
+            <p style="color: var(--text-sub); font-size: 20px; margin-bottom: 40px;">
+                加入数百万用户的选择，立即注册 FINEX，开启安全、合规的投资之旅。
+            </p>
+            <a href="#" class="btn btn-primary cta-btn-large">
+                立即免费注册
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="#" class="footer-logo">
+                        <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX">
+                    </a>
+                    <p style="font-size: 14px; line-height: 1.6; padding-right: 40px;">
+                        FINEX 是香港领先的持牌数字资产交易平台，致力于为全球投资者提供安全、合规、专业的数字资产交易与托管服务。
+                    </p>
+                    <div class="flex" style="gap: 15px; margin-top: 20px;">
+                        <i class="ri-twitter-x-line" style="font-size: 24px; cursor: pointer;"></i>
+                        <i class="ri-telegram-line" style="font-size: 24px; cursor: pointer;"></i>
+                        <i class="ri-linkedin-fill" style="font-size: 24px; cursor: pointer;"></i>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h5>关于我们</h5>
+                    <ul>
+                        <li><a href="#">公司简介</a></li>
+                        <li><a href="#">安全保障</a></li>
+                        <li><a href="#">费率标准</a></li>
+                        <li><a href="#">联系我们</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>产品服务</h5>
+                    <ul>
+                        <li><a href="#">现货交易</a></li>
+                        <li><a href="#">机构服务</a></li>
+                        <li><a href="#">API 文档</a></li>
+                        <li><a href="#">上币申请</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>法律条款</h5>
+                    <ul>
+                        <li><a href="#">用户协议</a></li>
+                        <li><a href="#">隐私政策</a></li>
+                        <li><a href="#">风险披露</a></li>
+                        <li><a href="#">反洗钱政策</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2024 FINEX Digital Assets Limited. All rights reserved. Licensed by SFC.
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

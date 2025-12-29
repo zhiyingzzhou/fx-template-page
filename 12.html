@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>FINEX - 香港持牌数字资产交易平台</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'NotoSerifCJKsc';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/NotoSerifCJKsc-Bold.otf') format('opentype');
+            font-weight: bold;
+        }
+        @font-face {
+            font-family: 'NotoSansHans';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/NotoSansHans-Regular.otf') format('opentype');
+            font-weight: normal;
+        }
+        @font-face {
+            font-family: 'NotoSansHans';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/NotoSansHans-Bold.otf') format('opentype');
+            font-weight: bold;
+        }
+        @font-face {
+            font-family: 'MiSans';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Medium.ttf') format('truetype');
+            font-weight: 500;
+        }
+
+        :root {
+            --primary-bg: #0B1D2E;
+            --secondary-bg: #1A3A52;
+            --accent-gold: #D4AF37;
+            --accent-green: #10B981;
+            --text-white: #FFFFFF;
+            --text-grey: #A0AEC0;
+            --border-color: rgba(212, 175, 55, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            background-color: var(--primary-bg);
+            color: var(--text-white);
+            font-family: 'NotoSansHans', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Typography Utilities */
+        .serif {
+            font-family: 'NotoSerifCJKsc', serif;
+        }
+        .sans {
+            font-family: 'NotoSansHans', sans-serif;
+        }
+        .text-gold {
+            color: var(--accent-gold);
+        }
+        .text-green {
+            color: var(--accent-green);
+        }
+
+        /* Navigation */
+        header {
+            width: 100%;
+            height: 80px;
+            background: rgba(11, 29, 46, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 100px;
+            position: fixed;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            height: 40px;
+            width: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            opacity: 0.8;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent-gold);
+            opacity: 1;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .license-badge {
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-login {
+            background: transparent;
+            color: var(--text-white);
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #D4AF37 0%, #B49020 100%);
+            color: #000;
+            padding: 10px 24px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 900px;
+            width: 100%;
+            padding-top: 80px;
+            background: radial-gradient(circle at 50% 50%, #1A3A52 0%, #0B1D2E 70%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* Abstract Background Elements simulating HK night view */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.3;
+        }
+        
+        .hero-glow {
+            position: absolute;
+            width: 800px;
+            height: 400px;
+            background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            z-index: 10;
+            max-width: 1200px;
+        }
+
+        .hero h1 {
+            font-size: 72px;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .hero h2 {
+            font-size: 24px;
+            color: var(--accent-gold);
+            margin-bottom: 60px;
+            font-weight: normal;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .cert-badges {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .badge-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s;
+        }
+
+        .badge-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-gold);
+        }
+
+        .badge-item i {
+            font-size: 32px;
+            color: var(--accent-gold);
+        }
+
+        .badge-item span {
+            font-size: 14px;
+            color: var(--text-grey);
+            font-weight: 500;
+        }
+
+        /* License Banner */
+        .license-banner {
+            width: 100%;
+            background: linear-gradient(90deg, #B49020 0%, #D4AF37 50%, #B49020 100%);
+            color: #0B1D2E;
+            padding: 15px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            position: relative;
+            z-index: 20;
+        }
+
+        /* Common Section Styles */
+        .section {
+            padding: 100px 100px;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-size: 42px;
+            margin-bottom: 20px;
+            color: var(--text-white);
+        }
+
+        .section-subtitle {
+            font-size: 18px;
+            color: var(--text-grey);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section-dark {
+            background-color: #0F2336;
+        }
+
+        /* Core Values */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .value-card {
+            background: linear-gradient(145deg, #1A3A52 0%, #0F2336 100%);
+            border: 1px solid var(--border-color);
+            padding: 60px 40px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .value-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border-color: var(--accent-gold);
+        }
+
+        .value-card i {
+            font-size: 56px;
+            color: var(--accent-gold);
+            margin-bottom: 30px;
+            display: inline-block;
+        }
+
+        .value-card h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--text-white);
+        }
+
+        .value-card p {
+            color: var(--text-grey);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        /* Timeline */
+        .timeline-section {
+            background: url('data:image/svg+xml;utf8,<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.05)"/></svg>') repeat;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-50%);
+        }
+
+        .timeline-items {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-item {
+            text-align: center;
+            position: relative;
+            width: 200px;
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--primary-bg);
+            border: 4px solid var(--accent-gold);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-date {
+            color: var(--accent-gold);
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .timeline-content {
+            color: var(--text-white);
+            font-size: 14px;
+            background: #1A3A52;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Four Steps */
+        .steps-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .step-card {
+            flex: 1;
+            background: #152E42;
+            padding: 40px 30px;
+            border-radius: 8px;
+            position: relative;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .step-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: rgba(255,255,255,0.05);
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-family: 'NotoSerifCJKsc', serif;
+        }
+
+        .step-title {
+            font-size: 20px;
+            color: var(--text-white);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-desc {
+            font-size: 14px;
+            color: var(--text-grey);
+        }
+
+        /* Security Grid */
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .security-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+
+        .security-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-green);
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .security-text h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--text-white);
+        }
+
+        .security-text p {
+            font-size: 14px;
+            color: var(--text-grey);
+        }
+
+        /* Institutional Services & Transparency */
+        .split-section {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 60px;
+        }
+
+        .service-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .service-box {
+            background: linear-gradient(to bottom right, #1A3A52, #0B1D2E);
+            padding: 30px;
+            border-radius: 8px;
+            border-top: 2px solid var(--accent-gold);
+        }
+
+        .transparency-box {
+            background: #102336;
+            padding: 40px;
+            border-radius: 8px;
+            height: 100%;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .doc-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-grey);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .doc-link:hover {
+            color: var(--accent-gold);
+        }
+
+        /* Investor Qualification */
+        .investor-qual {
+            background: linear-gradient(90deg, #1A3A52 0%, #15293A 100%);
+            border-left: 6px solid var(--accent-gold);
+            padding: 40px;
+            margin-top: 60px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Footer */
+        footer {
+            background: #050E17;
+            padding: 80px 100px 40px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-logo img {
+            height: 30px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .footer-col h5 {
+            color: var(--text-white);
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col ul li a {
+            color: #718096;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--accent-gold);
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            line-height: 1.8;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 40px;
+            color: #4A5568;
+        }
+        
+        /* 3D Shield & Abstract Visuals Simulation in Hero */
+        .visual-container {
+            position: absolute;
+            right: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 400px;
+            height: 500px;
+            z-index: 5;
+            opacity: 0.8;
+            pointer-events: none;
+            display: none; /* Hidden on smaller screens but active here in 1920 layout */
+        }
+        @media (min-width: 1600px) {
+            .visual-container {
+                display: block;
+            }
+        }
+        
+        .shield-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 380px;
+            background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(16,185,129,0.05));
+            border: 1px solid rgba(212,175,55,0.3);
+            clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(16,185,129,0.1);
+        }
+
+        .ui-card {
+            position: absolute;
+            background: #1A3A52;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .ui-card-1 { width: 200px; height: 120px; top: 20%; right: -50px; animation: float 6s ease-in-out infinite; }
+        .ui-card-2 { width: 180px; height: 100px; bottom: 20%; left: -40px; animation: float 5s ease-in-out infinite reverse; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo-container">
+            <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX Logo" class="logo">
+        </div>
+        <nav class="nav-links sans">
+            <a href="#" class="active">首页</a>
+            <a href="#">交易</a>
+            <a href="#">机构服务</a>
+            <a href="#">资产管理</a>
+            <a href="#">合规披露</a>
+            <a href="#">关于我们</a>
+        </nav>
+        <div class="header-right">
+            <button class="btn-login sans">登录</button>
+            <a href="#" class="btn-primary sans">注册账户</a>
+            <div class="license-badge sans">
+                <i class="ri-government-fill"></i>
+                持牌机构
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Visual Decoration -->
+        <div class="visual-container">
+            <div class="shield-layer"></div>
+            <div class="ui-card ui-card-1" style="padding:15px;">
+                <div style="height:8px; width:40%; background:#D4AF37; margin-bottom:10px; border-radius:2px;"></div>
+                <div style="height:8px; width:70%; background:rgba(255,255,255,0.1); margin-bottom:10px; border-radius:2px;"></div>
+                <div style="height:8px; width:50%; background:rgba(255,255,255,0.1); border-radius:2px;"></div>
+                <div style="margin-top:20px; font-size:12px; color:#10B981;">+ 2.45% ▲</div>
+            </div>
+            <div class="ui-card ui-card-2" style="padding:15px; display:flex; align-items:center; justify-content:center;">
+                <i class="ri-shield-check-fill" style="font-size:40px; color:#10B981;"></i>
+            </div>
+        </div>
+        <div class="hero-glow"></div>
+
+        <div class="hero-content">
+            <h1 class="serif">香港证监会持牌数字资产交易平台</h1>
+            <h2 class="sans">受严格监管 | 机构级安全 | 专业投资者服务</h2>
+            
+            <a href="#" class="btn-primary" style="padding: 16px 40px; font-size: 18px; margin-bottom: 20px;">立即开户</a>
+
+            <div class="cert-badges">
+                <div class="badge-item">
+                    <i class="ri-government-line"></i>
+                    <span>SFC持牌机构</span>
+                </div>
+                <div class="badge-item">
+                    <i class="ri-shield-star-line"></i>
+                    <span>ISO 27001认证</span>
+                </div>
+                <div class="badge-item">
+                    <i class="ri-file-search-line"></i>
+                    <span>SOC 2 审计</span>
+                </div>
+                <div class="badge-item">
+                    <i class="ri-bank-card-line"></i>
+                    <span>保险全额保障</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Regulatory Banner -->
+    <div class="license-banner sans">
+        <i class="ri-scales-3-fill" style="margin-right: 10px;"></i>
+        SFC Type 1 & Type 7 牌照 | 牌照号：BXY888 | 受香港证监会（SFC）严格监管
+    </div>
+
+    <!-- Core Values -->
+    <section class="section">
+        <div class="section-header">
+            <h3 class="section-title serif">核心价值与承诺</h3>
+            <p class="section-subtitle sans">作为香港持牌虚拟资产交易所，我们致力于为投资者提供安全、合规、专业的交易环境。</p>
+        </div>
+        <div class="values-grid">
+            <div class="value-card">
+                <i class="ri-auction-line"></i>
+                <h3 class="serif">严格监管合规</h3>
+                <p class="sans">持有香港证监会颁发的第1类（证券交易）及第7类（提供自动化交易服务）牌照，完全符合《打击洗钱及恐怖分子资金筹集条例》要求。</p>
+            </div>
+            <div class="value-card">
+                <i class="ri-safe-2-line"></i>
+                <h3 class="serif">银行级安全保障</h3>
+                <p class="sans">采用冷热钱包分离技术，98%资产存储于冷钱包。多重签名机制与第三方独立托管，配合全额保险保障，确保用户资产万无一失。</p>
+            </div>
+            <div class="value-card">
+                <i class="ri-vip-diamond-line"></i>
+                <h3 class="serif">专业机构服务</h3>
+                <p class="sans">专为专业投资者及机构客户打造。提供OTC大宗交易、高频API接口、专属客户经理及定制化资产配置方案。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="section timeline-section">
+        <div class="section-header">
+            <h3 class="section-title serif">合规发展历程</h3>
+        </div>
+        <div class="timeline">
+            <div class="timeline-items">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date sans">2018</div>
+                    <div class="timeline-content sans">FINEX成立于香港，确立合规发展路线</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date sans">2020</div>
+                    <div class="timeline-content sans">获得TCSP信托牌照，建立托管体系</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date sans">2022</div>
+                    <div class="timeline-content sans">获SFC原则性批准，通过SOC2审计</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date sans">2023</div>
+                    <div class="timeline-content sans">正式获颁第1类及第7类牌照，平台上线</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Four Steps Onboarding -->
+    <section class="section section-dark">
+        <div class="section-header">
+            <h3 class="section-title serif">合规开户流程</h3>
+            <p class="section-subtitle sans">严格遵循KYC/AML规定，保障平台纯净与用户安全</p>
+        </div>
+        <div class="steps-container">
+            <div class="step-card">
+                <div class="step-number">01</div>
+                <div class="step-title serif"><i class="ri-user-star-line text-gold"></i> 资格审核</div>
+                <p class="step-desc sans">确认投资者类别，目前仅接受符合资格的专业投资者注册。</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">02</div>
+                <div class="step-title serif"><i class="ri-id-card-line text-gold"></i> 身份认证</div>
+                <p class="step-desc sans">提交身份证明文件及地址证明，完成e-KYC人脸识别验证。</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">03</div>
+                <div class="step-title serif"><i class="ri-file-shield-2-line text-gold"></i> 合规审查</div>
+                <p class="step-desc sans">后台进行AML反洗钱筛查及财务状况评估，确保资金来源合法。</p>
+            </div>
+            <div class="step-card">
+                <div class="step-number">04</div>
+                <div class="step-title serif"><i class="ri-check-double-line text-gold"></i> 账户开通</div>
+                <p class="step-desc sans">通过审核后开立账户，绑定银行账户即可开启合规交易。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security System -->
+    <section class="section">
+        <div class="section-header">
+            <h3 class="section-title serif">多层级安全防御体系</h3>
+        </div>
+        <div class="security-grid">
+            <div class="security-item">
+                <div class="security-icon"><i class="ri-folder-lock-line"></i></div>
+                <div class="security-text">
+                    <h4 class="serif">冷热分离存储</h4>
+                    <p class="sans">98%数字资产存储由于银行级保险库保护的冷钱包中，完全物理隔离。</p>
+                </div>
+            </div>
+            <div class="security-item">
+                <div class="security-icon"><i class="ri-key-2-line"></i></div>
+                <div class="security-text">
+                    <h4 class="serif">多重签名技术</h4>
+                    <p class="sans">所有资产转移均需多名授权人员共同签署，杜绝单点风险。</p>
+                </div>
+            </div>
+            <div class="security-item">
+                <div class="security-icon"><i class="ri-hand-coin-line"></i></div>
+                <div class="security-text">
+                    <h4 class="serif">第三方独立托管</h4>
+                    <p class="sans">与持牌信托公司合作，客户资产独立存管，不与平台资金混同。</p>
+                </div>
+            </div>
+            <div class="security-item">
+                <div class="security-icon"><i class="ri-umbrella-line"></i></div>
+                <div class="security-text">
+                    <h4 class="serif">全额保险保障</h4>
+                    <p class="sans">为托管资产购买商业保险，覆盖物理损坏、盗窃及第三方欺诈风险。</p>
+                </div>
+            </div>
+            <div class="security-item">
+                <div class="security-icon"><i class="ri-eye-2-line"></i></div>
+                <div class="security-text">
+                    <h4 class="serif">7x24实时监控</h4>
+                    <p class="sans">部署AI风控系统，实时监测异常交易行为与网络攻击威胁。</p>
+                </div>
+            </div>
+            <div class="security-item">
+                <div class="security-icon"><i class="ri-file-text-line"></i></div>
+                <div class="security-text">
+                    <h4 class="serif">定期合规审计</h4>
+                    <p class="sans">聘请四大行进行定期财务审计与代码安全审计，确保透明度。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services & Transparency -->
+    <section class="section section-dark">
+        <div class="split-section">
+            <div>
+                <h3 class="section-title serif" style="font-size: 32px; margin-bottom: 30px;">机构级专业服务</h3>
+                <div class="service-list">
+                    <div class="service-box">
+                        <i class="ri-exchange-funds-line text-gold" style="font-size: 30px; margin-bottom: 15px;"></i>
+                        <h4 class="serif" style="color: #fff; margin-bottom: 10px;">OTC 大宗交易</h4>
+                        <p class="sans" style="color: var(--text-grey); font-size: 14px;">提供深度的流动性支持，大额交易零滑点，快速结算。</p>
+                    </div>
+                    <div class="service-box">
+                        <i class="ri-terminal-box-line text-gold" style="font-size: 30px; margin-bottom: 15px;"></i>
+                        <h4 class="serif" style="color: #fff; margin-bottom: 10px;">API 高频接口</h4>
+                        <p class="sans" style="color: var(--text-grey); font-size: 14px;">REST & WebSocket API，低延迟，高并发，满足量化交易需求。</p>
+                    </div>
+                    <div class="service-box">
+                        <i class="ri-bank-line text-gold" style="font-size: 30px; margin-bottom: 15px;"></i>
+                        <h4 class="serif" style="color: #fff; margin-bottom: 10px;">即时银行转账</h4>
+                        <p class="sans" style="color: var(--text-grey); font-size: 14px;">支持港币/美元银行转账，与香港主流银行开通法币通道。</p>
+                    </div>
+                    <div class="service-box">
+                        <i class="ri-customer-service-2-line text-gold" style="font-size: 30px; margin-bottom: 15px;"></i>
+                        <h4 class="serif" style="color: #fff; margin-bottom: 10px;">专属客户经理</h4>
+                        <p class="sans" style="color: var(--text-grey); font-size: 14px;">1对1 专属服务，提供定制化账户管理与技术支持。</p>
+                    </div>
+                </div>
+
+                <div class="investor-qual sans">
+                    <h4 class="serif" style="color: var(--text-white); margin-bottom: 10px;">专业投资者（Professional Investor）说明</h4>
+                    <p style="color: var(--text-grey); font-size: 14px;">根据香港法例，个人专业投资者需拥有不少于800万港元（或等值外币）的投资组合；机构专业投资者需拥有不少于800万港元投资组合或4000万港元总资产。</p>
+                </div>
+            </div>
+            
+            <div class="transparency-box">
+                <h3 class="serif" style="color: var(--text-white); margin-bottom: 30px; font-size: 28px;">透明度承诺</h3>
+                <p class="sans" style="color: var(--text-grey); margin-bottom: 30px;">我们坚信公开透明是建立信任的基石。FINEX定期披露运营数据与审计报告。</p>
+                
+                <div class="doc-list">
+                    <a href="#" class="doc-link sans">
+                        <span><i class="ri-file-pdf-line"></i> 2023年度 财务审计报告</span>
+                        <i class="ri-arrow-right-line"></i>
+                    </a>
+                    <a href="#" class="doc-link sans">
+                        <span><i class="ri-file-pdf-line"></i> 2024 Q1 资产储备证明</span>
+                        <i class="ri-arrow-right-line"></i>
+                    </a>
+                    <a href="#" class="doc-link sans">
+                        <span><i class="ri-file-pdf-line"></i> 2023 合规运营年度报告</span>
+                        <i class="ri-arrow-right-line"></i>
+                    </a>
+                    <a href="#" class="doc-link sans">
+                        <span><i class="ri-file-shield-line"></i> ISO 27001 安全认证证书</span>
+                        <i class="ri-arrow-right-line"></i>
+                    </a>
+                    <a href="#" class="doc-link sans">
+                        <span><i class="ri-file-list-3-line"></i> 用户服务协议与风险披露</span>
+                        <i class="ri-arrow-right-line"></i>
+                    </a>
+                </div>
+                
+                <a href="#" class="btn-primary" style="display: inline-block; margin-top: 30px; width: 100%; text-align: center;">访问合规中心</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-logo">
+                <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX">
+                <p class="sans" style="color: #718096; margin-top: 20px; max-width: 300px;">
+                    FINEX Digital Assets Limited<br>
+                    香港中环金融街8号国际金融中心二期<br>
+                    SFC中央编号：BXY***
+                </p>
+                <div style="margin-top: 20px; display: flex; gap: 15px;">
+                    <a href="#" style="color: #A0AEC0;"><i class="ri-twitter-x-line" style="font-size: 20px;"></i></a>
+                    <a href="#" style="color: #A0AEC0;"><i class="ri-linkedin-fill" style="font-size: 20px;"></i></a>
+                    <a href="#" style="color: #A0AEC0;"><i class="ri-facebook-fill" style="font-size: 20px;"></i></a>
+                </div>
+            </div>
+            <div class="footer-col sans">
+                <h5>平台服务</h5>
+                <ul>
+                    <li><a href="#">现货交易</a></li>
+                    <li><a href="#">OTC 大宗</a></li>
+                    <li><a href="#">机构托管</a></li>
+                    <li><a href="#">API 文档</a></li>
+                </ul>
+            </div>
+            <div class="footer-col sans">
+                <h5>合规与安全</h5>
+                <ul>
+                    <li><a href="#">牌照信息</a></li>
+                    <li><a href="#">安全体系</a></li>
+                    <li><a href="#">反洗钱政策</a></li>
+                    <li><a href="#">隐私政策</a></li>
+                </ul>
+            </div>
+            <div class="footer-col sans">
+                <h5>联系我们</h5>
+                <ul>
+                    <li><a href="#">客户支持</a></li>
+                    <li><a href="#">媒体问询</a></li>
+                    <li><a href="#">机构合作</a></li>
+                    <li><a href="#">Whistleblower</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="disclaimer sans">
+            <p><strong>风险披露声明：</strong>数字资产交易涉及重大风险，可能导致部分或全部资金损失。数字资产价格波动极大，且不受存款保障计划保护。在决定交易之前，您应仔细考虑您的投资目标、经验水平和风险承受能力。本网站内容不构成投资建议。</p>
+            <p style="margin-top: 10px;">&copy; 2024 FINEX Digital Assets Limited. All Rights Reserved. 受香港证券及期货事务监察委员会（SFC）监管。</p>
+        </div>
+    </footer>
+
+</body>
+</html>

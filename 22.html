@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>FINEX | 星际数字资产交易所</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        /* Fonts */
+        @font-face {
+            font-family: 'DelaGothicOne';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/DelaGothicOne-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Regular.ttf');
+        }
+        @font-face {
+            font-family: 'MiSans-Bold';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/MiSans-Bold.ttf');
+        }
+        @font-face {
+            font-family: 'AlibabaSans';
+            src: url('https://assets-persist.lovart.ai/agent-static-assets/AlibabaSans-Regular.otf');
+        }
+
+        /* Global Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'MiSans', 'AlibabaSans', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Effects (Stars & Nebula) */
+        .bg-space {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle linear infinite;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0.2; transform: scale(1); }
+        }
+
+        .nebula {
+            position: absolute;
+            width: 800px;
+            height: 800px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: nebula-float 20s infinite alternate;
+        }
+
+        .nebula-1 { top: -200px; left: -200px; background: radial-gradient(circle, #450b7c, transparent); }
+        .nebula-2 { bottom: -200px; right: -200px; background: radial-gradient(circle, #0b457c, transparent); }
+        .nebula-3 { top: 40%; left: 60%; width: 400px; height: 400px; background: radial-gradient(circle, #66FCF1, transparent); opacity: 0.15; }
+
+        @keyframes nebula-float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        /* Typography Utilities */
+        .font-tech { font-family: 'DelaGothicOne', sans-serif; }
+        .text-cyan { color: #66FCF1; }
+        .text-purple { color: #C3B1E1; }
+        .text-gradient {
+            background: linear-gradient(90deg, #66FCF1, #C3B1E1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Layout Container */
+        .container {
+            width: 1440px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 40px;
+            background: rgba(11, 12, 16, 0.8);
+            border-bottom: 1px solid rgba(102, 252, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            letter-spacing: 1px;
+            backdrop-filter: blur(5px);
+        }
+        .top-bar span { opacity: 0.8; }
+        .top-bar i { color: #66FCF1; margin: 0 10px; animation: rotate 10s linear infinite; }
+
+        /* Navigation */
+        .navbar {
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 60px;
+            background: rgba(5, 5, 5, 0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-logo img {
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-item {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: #66FCF1;
+            text-shadow: 0 0 10px rgba(102, 252, 241, 0.5);
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #66FCF1;
+            transition: 0.3s;
+            box-shadow: 0 0 5px #66FCF1;
+        }
+        .nav-item:hover::after { width: 100%; }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-stellar {
+            padding: 10px 24px;
+            background: rgba(102, 252, 241, 0.1);
+            border: 1px solid #66FCF1;
+            color: #66FCF1;
+            border-radius: 4px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(102, 252, 241, 0.1);
+        }
+
+        .btn-stellar:hover {
+            background: #66FCF1;
+            color: #000;
+            box-shadow: 0 0 20px rgba(102, 252, 241, 0.4);
+        }
+
+        .btn-icon {
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-icon:hover { color: #66FCF1; }
+
+        /* Hero Section */
+        .hero {
+            height: 900px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding: 0 120px;
+        }
+
+        .hero-content {
+            width: 50%;
+            z-index: 10;
+        }
+
+        .hero-title {
+            font-size: 80px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: #C3B1E1;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .hero-subtitle::before {
+            content: '';
+            width: 40px;
+            height: 2px;
+            background: #66FCF1;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 40px;
+            background: linear-gradient(90deg, #66FCF1, #2b91c9);
+            color: #000;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: 0.3s;
+            box-shadow: 0 0 30px rgba(102, 252, 241, 0.3);
+        }
+        .hero-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 50px rgba(102, 252, 241, 0.6);
+        }
+
+        /* Hero Visual (3D Simulation) */
+        .hero-visual {
+            width: 50%;
+            height: 100%;
+            position: relative;
+            perspective: 1000px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .planet-main {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle at 30% 30%, #4a5e8c, #000);
+            border-radius: 50%;
+            box-shadow: inset -20px -20px 50px rgba(0,0,0,0.8), 0 0 50px rgba(74, 94, 140, 0.3);
+            position: absolute;
+            animation: float-slow 10s ease-in-out infinite;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: rotateX(75deg);
+        }
+
+        .orbit-ring::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: #66FCF1;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #66FCF1;
+            animation: orbit 10s linear infinite;
+        }
+
+        @keyframes orbit {
+            0% { transform: rotate(0deg) translateX(350px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(350px) rotate(-360deg); }
+        }
+
+        .glass-card {
+            width: 400px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            position: absolute;
+            transform: rotateY(-20deg) translateX(-50px);
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .glass-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .chart-mock {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(180deg, rgba(102, 252, 241, 0.1) 0%, transparent 100%);
+            position: relative;
+            margin-bottom: 20px;
+            border-top: 2px solid #66FCF1;
+            clip-path: polygon(0 100%, 0 20%, 10% 30%, 20% 10%, 30% 50%, 40% 40%, 50% 70%, 60% 30%, 70% 50%, 80% 20%, 90% 40%, 100% 10%, 100% 100%);
+        }
+
+        /* Ticker */
+        .ticker-wrap {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .ticker {
+            display: inline-block;
+            animation: marquee 30s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 60px;
+            font-family: 'MiSans', sans-serif;
+        }
+        
+        .ticker-coin { font-weight: bold; margin-right: 10px; }
+        .ticker-price { margin-right: 10px; color: #fff; }
+        .ticker-change { color: #00ff88; }
+        .ticker-change.down { color: #ff3366; }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Market Section */
+        .section {
+            padding: 100px 0;
+            position: relative;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 60px;
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 0 120px;
+        }
+
+        .market-card {
+            background: rgba(18, 20, 32, 0.6);
+            border: 1px solid rgba(102, 252, 241, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .market-card:hover {
+            transform: translateY(-10px);
+            border-color: #66FCF1;
+            box-shadow: 0 10px 30px rgba(102, 252, 241, 0.1);
+        }
+        .market-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, #66FCF1, transparent);
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .market-card:hover::before { opacity: 1; }
+
+        .coin-icon {
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Solar System Features */
+        .solar-section {
+            height: 900px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solar-system {
+            width: 800px;
+            height: 800px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sun {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #2b91c9, #000);
+            box-shadow: 0 0 60px rgba(43, 145, 201, 0.4);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 2px solid rgba(102, 252, 241, 0.3);
+        }
+
+        .orbit {
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            animation: rotate-orbit linear infinite;
+        }
+
+        .orbit-1 { width: 350px; height: 350px; animation-duration: 20s; }
+        .orbit-2 { width: 550px; height: 550px; animation-duration: 35s; animation-direction: reverse; }
+        .orbit-3 { width: 750px; height: 750px; animation-duration: 50s; }
+
+        .planet-node {
+            position: absolute;
+            top: 50%;
+            right: -30px;
+            margin-top: -30px;
+            width: 60px;
+            height: 60px;
+            background: #0B0C10;
+            border: 1px solid #66FCF1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(102, 252, 241, 0.3);
+            color: #66FCF1;
+            font-size: 24px;
+            transform: rotate(0deg); /* Will be counter-rotated in JS or advanced CSS, here simplified */
+        }
+        
+        .orbit-1 .planet-node { animation: counter-rotate 20s linear infinite; }
+        .orbit-2 .planet-node { animation: counter-rotate-rev 35s linear infinite; }
+        .orbit-3 .planet-node { animation: counter-rotate 50s linear infinite; }
+
+        @keyframes rotate-orbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes counter-rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+        @keyframes counter-rotate-rev {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Platform Stats */
+        .stats-section {
+            padding: 80px 120px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 48px;
+            font-family: 'DelaGothicOne', sans-serif;
+            color: #fff;
+            margin-bottom: 10px;
+            background: linear-gradient(180deg, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            color: #888;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Regulatory & Security - Center Shield Layout */
+        .security-section {
+            padding: 150px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .shield-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .shield-core {
+            font-size: 100px;
+            color: #66FCF1;
+            z-index: 5;
+            text-shadow: 0 0 30px #66FCF1;
+        }
+
+        .shield-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #66FCF1;
+            border-bottom-color: #C3B1E1;
+            animation: spin-shield linear infinite;
+        }
+
+        .sr-1 { width: 200px; height: 200px; animation-duration: 5s; border-width: 2px; opacity: 0.8; }
+        .sr-2 { width: 300px; height: 300px; animation-duration: 8s; animation-direction: reverse; border-width: 1px; opacity: 0.5; }
+        .sr-3 { width: 400px; height: 400px; animation-duration: 12s; border-width: 4px; border-style: dotted; opacity: 0.3; }
+
+        @keyframes spin-shield {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .feature-list {
+            position: absolute;
+            width: 1200px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .feature-box {
+            width: 300px;
+            padding: 30px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(102, 252, 241, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+        }
+        .feature-box h3 { margin-bottom: 15px; color: #66FCF1; font-family: 'DelaGothicOne'; }
+        .feature-box p { color: #aaa; line-height: 1.6; font-size: 14px; }
+
+        /* Steps */
+        .steps-section {
+            padding: 100px 120px;
+            text-align: center;
+        }
+        .step-path {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-top: 80px;
+        }
+        .step-path::before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, #66FCF1, #C3B1E1);
+            z-index: 0;
+            opacity: 0.3;
+        }
+        .step-card {
+            position: relative;
+            z-index: 1;
+            width: 280px;
+            background: #0B0C10;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+        .step-card:hover { border-color: #66FCF1; transform: translateY(-10px); }
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: #1B1E26;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #66FCF1;
+            border: 1px solid rgba(102, 252, 241, 0.3);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Footer */
+        footer {
+            background: #000;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 80px 120px 40px;
+            position: relative;
+            z-index: 2;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        .footer-brand p {
+            color: #666;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+        .footer-col h4 {
+            color: #fff;
+            margin-bottom: 25px;
+            font-family: 'DelaGothicOne';
+        }
+        .footer-col a {
+            display: block;
+            color: #888;
+            text-decoration: none;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        .footer-col a:hover { color: #66FCF1; padding-left: 5px; }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            color: #444;
+            font-size: 14px;
+        }
+
+        /* Animation Helpers */
+        @keyframes rotate { from {transform: rotate(0deg);} to {transform: rotate(360deg);} }
+        @keyframes float-slow { 0% {transform: translateY(0);} 50% {transform: translateY(-20px);} 100% {transform: translateY(0);} }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #66FCF1; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Space Background -->
+    <div class="bg-space">
+        <!-- Generate 50 random stars via inline for simplicity in this constraints -->
+        <div class="star" style="top: 10%; left: 20%; width: 2px; height: 2px; animation-delay: 0s;"></div>
+        <div class="star" style="top: 30%; left: 80%; width: 3px; height: 3px; animation-delay: 1s;"></div>
+        <div class="star" style="top: 70%; left: 40%; width: 2px; height: 2px; animation-delay: 2s;"></div>
+        <div class="star" style="top: 50%; left: 10%; width: 1px; height: 1px; animation-delay: 3s;"></div>
+        <div class="star" style="top: 90%; left: 90%; width: 2px; height: 2px; animation-delay: 1.5s;"></div>
+        <div class="star" style="top: 15%; left: 60%; width: 2px; height: 2px; animation-delay: 0.5s;"></div>
+        <div class="star" style="top: 60%; left: 70%; width: 3px; height: 3px; animation-delay: 2.5s;"></div>
+        <!-- More stars would be generated by JS in prod, simplified here -->
+        <div class="nebula nebula-1"></div>
+        <div class="nebula nebula-2"></div>
+        <div class="nebula nebula-3"></div>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <i class="ri-star-s-fill"></i>
+        <span>INTERSTELLAR TRADING SYSTEM | SFC LICENSED: XXXXXX | SAFE & SECURE</span>
+        <i class="ri-star-s-fill"></i>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="#" class="nav-logo">
+            <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="FINEX Logo">
+        </a>
+        <div class="nav-links">
+            <a href="#" class="nav-item active">首页</a>
+            <a href="#" class="nav-item">星际交易</a>
+            <a href="#" class="nav-item">市场</a>
+            <a href="#" class="nav-item">资产</a>
+            <a href="#" class="nav-item">关于</a>
+        </div>
+        <div class="nav-actions">
+            <i class="ri-search-line btn-icon"></i>
+            <i class="ri-notification-3-line btn-icon"></i>
+            <i class="ri-global-line btn-icon"></i>
+            <a href="#" class="btn-stellar">登录 / 注册</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-subtitle">
+                <i class="ri-shield-star-fill"></i> SFC Licensed Platform
+            </div>
+            <h1 class="hero-title font-tech">Trade Among <br> <span class="text-gradient">The Stars</span></h1>
+            <p style="color: #aaa; font-size: 18px; margin-bottom: 40px; line-height: 1.6; max-width: 500px;">
+                探索无限可能的数字资产宇宙。在香港SFC持牌合规监管下，体验光速般的交易执行与星际银行级的安全保障。
+            </p>
+            <a href="#" class="hero-cta">
+                <span>START TRADING</span>
+                <i class="ri-arrow-right-line"></i>
+            </a>
+        </div>
+        <div class="hero-visual">
+            <div class="planet-main"></div>
+            <div class="orbit-ring"></div>
+            <div class="glass-card">
+                <div class="glass-header">
+                    <span style="font-weight:bold; color:#66FCF1;">BTC/USDT</span>
+                    <span style="color:#00ff88;">+2.45%</span>
+                </div>
+                <h2 style="font-size: 32px; margin-bottom: 10px;">$48,291.50</h2>
+                <div class="chart-mock"></div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <div style="flex:1; background:#00ff88; height:40px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#000; font-weight:bold;">BUY</div>
+                    <div style="flex:1; background:#ff3366; height:40px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold;">SELL</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ticker -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item"><span class="ticker-coin">BTC</span><span class="ticker-price">$48,230.10</span><span class="ticker-change">+2.4%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">ETH</span><span class="ticker-price">$3,420.50</span><span class="ticker-change">+1.8%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">SOL</span><span class="ticker-price">$120.45</span><span class="ticker-change down">-0.5%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">XRP</span><span class="ticker-price">$0.65</span><span class="ticker-change">+0.2%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">BNB</span><span class="ticker-price">$410.20</span><span class="ticker-change">+1.1%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">DOT</span><span class="ticker-price">$18.90</span><span class="ticker-change down">-1.2%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">ADA</span><span class="ticker-price">$1.20</span><span class="ticker-change">+0.8%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">DOGE</span><span class="ticker-price">$0.12</span><span class="ticker-change">+5.4%</span></div>
+             <div class="ticker-item"><span class="ticker-coin">BTC</span><span class="ticker-price">$48,230.10</span><span class="ticker-change">+2.4%</span></div>
+            <div class="ticker-item"><span class="ticker-coin">ETH</span><span class="ticker-price">$3,420.50</span><span class="ticker-change">+1.8%</span></div>
+        </div>
+    </div>
+
+    <!-- Platform Stats -->
+    <div class="stats-section">
+        <div class="stat-item">
+            <div class="stat-value">$12.5B+</div>
+            <div class="stat-label">24H 交易量</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">2M+</div>
+            <div class="stat-label">注册用户</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">150+</div>
+            <div class="stat-label">支持国家/地区</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">0</div>
+            <div class="stat-label">安全事故</div>
+        </div>
+    </div>
+
+    <!-- Markets -->
+    <section class="section">
+        <h2 class="section-title font-tech"><span class="text-cyan">Stellar</span> Markets</h2>
+        <div class="market-grid">
+            <!-- Card 1 -->
+            <div class="market-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div class="coin-icon"><i class="ri-btc-fill" style="font-size:24px;"></i></div>
+                    <div style="background:rgba(0,255,136,0.1); color:#00ff88; padding:4px 8px; border-radius:4px; font-size:12px;">+2.45%</div>
+                </div>
+                <h3 style="font-size:20px; margin-bottom:5px;">Bitcoin</h3>
+                <div style="color:#666; font-size:14px; margin-bottom:20px;">BTC/USDT</div>
+                <div style="font-size:28px; font-weight:bold; color:#fff; margin-bottom:10px;">$48,291.50</div>
+                <div style="height:40px; border-bottom:1px solid #00ff88; opacity:0.5; position:relative;">
+                    <div style="position:absolute; bottom:0; left:0; width:100%; height:20px; background:linear-gradient(to top, rgba(0,255,136,0.2), transparent);"></div>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="market-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div class="coin-icon"><i class="ri-eth-fill" style="font-size:24px;"></i></div>
+                    <div style="background:rgba(0,255,136,0.1); color:#00ff88; padding:4px 8px; border-radius:4px; font-size:12px;">+1.85%</div>
+                </div>
+                <h3 style="font-size:20px; margin-bottom:5px;">Ethereum</h3>
+                <div style="color:#666; font-size:14px; margin-bottom:20px;">ETH/USDT</div>
+                <div style="font-size:28px; font-weight:bold; color:#fff; margin-bottom:10px;">$3,420.50</div>
+                <div style="height:40px; border-bottom:1px solid #00ff88; opacity:0.5; position:relative;">
+                     <div style="position:absolute; bottom:0; left:0; width:100%; height:20px; background:linear-gradient(to top, rgba(0,255,136,0.2), transparent);"></div>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="market-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div class="coin-icon"><i class="ri-bnb-fill" style="font-size:24px;"></i></div>
+                    <div style="background:rgba(255,51,102,0.1); color:#ff3366; padding:4px 8px; border-radius:4px; font-size:12px;">-0.45%</div>
+                </div>
+                <h3 style="font-size:20px; margin-bottom:5px;">BNB</h3>
+                <div style="color:#666; font-size:14px; margin-bottom:20px;">BNB/USDT</div>
+                <div style="font-size:28px; font-weight:bold; color:#fff; margin-bottom:10px;">$410.20</div>
+                <div style="height:40px; border-bottom:1px solid #ff3366; opacity:0.5; position:relative;">
+                     <div style="position:absolute; bottom:0; left:0; width:100%; height:20px; background:linear-gradient(to top, rgba(255,51,102,0.2), transparent);"></div>
+                </div>
+            </div>
+            <!-- Card 4 -->
+            <div class="market-card">
+                 <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                    <div class="coin-icon"><i class="ri-apps-fill" style="font-size:24px;"></i></div>
+                    <div style="background:rgba(0,255,136,0.1); color:#00ff88; padding:4px 8px; border-radius:4px; font-size:12px;">+5.12%</div>
+                </div>
+                <h3 style="font-size:20px; margin-bottom:5px;">Solana</h3>
+                <div style="color:#666; font-size:14px; margin-bottom:20px;">SOL/USDT</div>
+                <div style="font-size:28px; font-weight:bold; color:#fff; margin-bottom:10px;">$120.45</div>
+                <div style="height:40px; border-bottom:1px solid #00ff88; opacity:0.5; position:relative;">
+                     <div style="position:absolute; bottom:0; left:0; width:100%; height:20px; background:linear-gradient(to top, rgba(0,255,136,0.2), transparent);"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solar System Features -->
+    <section class="solar-section">
+        <h2 class="font-tech text-cyan" style="position:absolute; top:50px; left:50%; transform:translateX(-50%); z-index:20;">The Ecosystem</h2>
+        <div class="solar-system">
+            <div class="sun">
+                <i class="ri-government-fill" style="font-size:40px; color:#fff; margin-bottom:10px;"></i>
+                <div class="font-tech" style="font-size:18px;">SFC<br>Licensed</div>
+            </div>
+            <div class="orbit orbit-1">
+                <div class="planet-node"><i class="ri-shield-check-line"></i></div>
+            </div>
+            <div class="orbit orbit-2">
+                <div class="planet-node"><i class="ri-exchange-dollar-line"></i></div>
+            </div>
+            <div class="orbit orbit-3">
+                <div class="planet-node"><i class="ri-rocket-line"></i></div>
+            </div>
+        </div>
+        <div style="position:absolute; bottom:100px; text-align:center; width:100%;">
+            <p style="color:#aaa;">围绕SFC合规核心，构建安全、高效、多元的星际金融生态</p>
+        </div>
+    </section>
+
+    <!-- Security Section -->
+    <section class="security-section">
+        <div class="feature-list" style="left:50%; transform:translateX(-50%); width: 1400px;">
+            <div class="feature-box" style="transform:translateX(-50px);">
+                <h3><i class="ri-bank-line"></i> 银行级托管</h3>
+                <p>资产100%独立托管，定期审计，确保持有资金安全透明，随时可查。</p>
+            </div>
+            <div class="feature-box" style="transform:translateX(50px); text-align:right;">
+                <h3><i class="ri-lock-password-line"></i> 多重加密</h3>
+                <p>采用冷热钱包分离，多重签名技术，私钥离线存储，防御任何网络攻击。</p>
+            </div>
+        </div>
+        <div class="shield-container">
+            <div class="shield-core"><i class="ri-shield-star-line"></i></div>
+            <div class="shield-ring sr-1"></div>
+            <div class="shield-ring sr-2"></div>
+            <div class="shield-ring sr-3"></div>
+        </div>
+    </section>
+
+    <!-- Steps -->
+    <section class="steps-section">
+        <h2 class="section-title font-tech">Start Your Journey</h2>
+        <div class="step-path">
+            <div class="step-card">
+                <div class="step-icon"><i class="ri-user-add-line"></i></div>
+                <h3 class="font-tech" style="margin-bottom:10px;">01. 注册账户</h3>
+                <p style="color:#888;">使用邮箱或手机号快速注册，开启您的星际ID。</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon"><i class="ri-id-card-line"></i></div>
+                <h3 class="font-tech" style="margin-bottom:10px;">02. 身份验证</h3>
+                <p style="color:#888;">完成KYC认证，确保合规与账户安全。</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon"><i class="ri-wallet-3-line"></i></div>
+                <h3 class="font-tech" style="margin-bottom:10px;">03. 资金充值</h3>
+                <p style="color:#888;">支持法币及数字货币充值，即时到账。</p>
+            </div>
+            <div class="step-card">
+                <div class="step-icon"><i class="ri-line-chart-line"></i></div>
+                <h3 class="font-tech" style="margin-bottom:10px;">04. 开始交易</h3>
+                <p style="color:#888;">在数千个交易对中发现价值，执行策略。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <img src="https://a.lovart.ai/artifacts/user/YB4Tf8Ojk5fpxJxP.png" alt="Logo" style="height:30px;">
+                <p>FINEX是香港持牌虚拟资产交易平台，致力于为全球用户提供安全、合规、专业的数字资产交易服务。我们探索星际，连接未来。</p>
+                <div style="margin-top:20px; display:flex; gap:15px;">
+                    <i class="ri-twitter-x-line btn-icon"></i>
+                    <i class="ri-telegram-line btn-icon"></i>
+                    <i class="ri-discord-line btn-icon"></i>
+                    <i class="ri-linkedin-fill btn-icon"></i>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>产品服务</h4>
+                <a href="#">现货交易</a>
+                <a href="#">衍生品</a>
+                <a href="#">理财</a>
+                <a href="#">机构服务</a>
+            </div>
+            <div class="footer-col">
+                <h4>支持中心</h4>
+                <a href="#">帮助中心</a>
+                <a href="#">API文档</a>
+                <a href="#">费率标准</a>
+                <a href="#">上币申请</a>
+            </div>
+            <div class="footer-col">
+                <h4>关于我们</h4>
+                <a href="#">公司介绍</a>
+                <a href="#">加入我们</a>
+                <a href="#">媒体报道</a>
+                <a href="#">联系我们</a>
+            </div>
+             <div class="footer-col">
+                <h4>法律合规</h4>
+                <a href="#">服务条款</a>
+                <a href="#">隐私政策</a>
+                <a href="#">风险披露</a>
+                <a href="#">AML政策</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>&copy; 2024 FINEX Technology Limited. All rights reserved.</div>
+            <div>License No: XXXXXX | SFC Regulated</div>
+        </div>
+    </footer>
+
+</body>
+</html>
